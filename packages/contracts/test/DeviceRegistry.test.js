@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -62,8 +63,9 @@ async function withGanache(fn) {
     },
   });
 
-  await server.listen(8545);
-  const provider = new JsonRpcProvider("http://127.0.0.1:8545");
+  const port = await findOpenPort();
+  await server.listen(port);
+  const provider = new JsonRpcProvider(`http://127.0.0.1:${port}`);
   const ownerSigner = new Wallet(ownerPrivateKey, provider);
   const guestSigner = new Wallet(guestPrivateKey, provider);
 
@@ -72,6 +74,18 @@ async function withGanache(fn) {
   } finally {
     await server.close();
   }
+}
+
+function findOpenPort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.on("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const address = probe.address();
+      const port = typeof address === "object" ? address.port : 8545;
+      probe.close(() => resolve(port));
+    });
+  });
 }
 
 test("DeviceRegistry: compile artifact exists", () => {

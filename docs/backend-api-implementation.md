@@ -20,10 +20,12 @@ Use these defaults unless the team agrees otherwise:
 Frontend `.env.local` example:
 
 ```bash
-VITE_OMNILINK_REGISTRY_API=http://127.0.0.1:7001
-VITE_OMNILINK_PEER_API=http://127.0.0.1:7002
-VITE_OMNILINK_AI_API=http://127.0.0.1:7003
+VITE_OMNILINK_REGISTRY_API=http://127.0.0.1:8787
+VITE_OMNILINK_PEER_API=http://127.0.0.1:8787
+VITE_OMNILINK_AI_API=http://127.0.0.1:8787
 ```
+
+The current repo can run a single local integration API with `npm run ai:serve:p2p`; it listens on `http://127.0.0.1:8787` and implements all endpoints below. Backend teammates may still split the services onto ports `7001`, `7002`, and `7003`; the Web app only requires the endpoint shapes to match this document.
 
 ## Backend Requirements
 

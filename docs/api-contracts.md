@@ -7,12 +7,14 @@ This document is the current frontend integration contract for OmniLink. The Web
 Create `packages/web/.env.local` from `packages/web/.env.example`.
 
 ```bash
-VITE_OMNILINK_REGISTRY_API=http://127.0.0.1:7001
-VITE_OMNILINK_PEER_API=http://127.0.0.1:7002
-VITE_OMNILINK_AI_API=http://127.0.0.1:7003
+VITE_OMNILINK_REGISTRY_API=http://127.0.0.1:8787
+VITE_OMNILINK_PEER_API=http://127.0.0.1:8787
+VITE_OMNILINK_AI_API=http://127.0.0.1:8787
 ```
 
 All URLs are optional. Empty values keep that adapter in mock mode.
+
+For local repo integration, `packages/ai/src/server.js` can act as a single combined API on port `8787`; it exposes the registry, access, command, chat, and health endpoints used below. Team-owned split services can still use separate ports such as `7001`, `7002`, and `7003` as long as they implement the same contract.
 
 ## Service Health
 

@@ -13,6 +13,7 @@
 - [x] Add integration console with service health checks.
 - [x] Add one-click demo flow runner.
 - [x] Add Chinese/English language switcher with Chinese as default.
+- [x] Align root scripts and env examples for local Web + AI API + P2P virtual-device integration.
 - [ ] Replace mock adapters with team-owned contract, P2P, and AI APIs when service URLs are ready.
 
 ## Integration Contracts Needed
@@ -28,6 +29,13 @@
 - `docs/api-contracts.md`
 - `docs/backend-api-implementation.md`
 - `packages/web/.env.example`
+
+## Local Integration Path
+
+- `npm run signaling` starts the WebSocket signaling server on `ws://localhost:8080`.
+- `npm run device` starts the default virtual lock with `DEVICE_ID=omnilink-lock-001`.
+- `npm run ai:serve:p2p` starts the AI HTTP API on `http://127.0.0.1:8787` and sends commands through real WebRTC P2P.
+- Copy `packages/web/.env.example` to `packages/web/.env.local`; the example points registry, peer, and AI adapters at the local AI API, which currently implements all Web contract endpoints.
 
 ## Web Mock Adapter Files
 

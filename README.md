@@ -174,9 +174,10 @@ npm run signaling
 npm run device
 
 # Terminal 3: AI 管家 API（LLM + 链上校验 + P2P 指令）
-npm run ai:serve
+npm run ai:serve:p2p
 
 # Terminal 4: 前端 Demo
+cp packages/web/.env.example packages/web/.env.local
 npm run web
 # → 打开 http://localhost:5173
 ```

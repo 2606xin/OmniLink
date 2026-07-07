@@ -52,7 +52,7 @@ export async function grantAccess({ walletAddress, deviceId, durationHours }) {
 
       return {
         ok: Boolean(result.ok),
-        txId: result.txId,
+        txId: result.txId ?? result.transactionId ?? result.txid ?? result.hash ?? result.expiresAt ?? "api-grant-ok",
         walletAddress,
         deviceId,
         durationHours,

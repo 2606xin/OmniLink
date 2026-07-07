@@ -101,6 +101,7 @@ export function createMockRuntime(options = {}) {
       return {
         ok: true,
         granted: true,
+        txId: `mock-grant-${randomUUID().slice(0, 8)}`,
         deviceId: device.deviceId,
         userAddress: grantedTo,
         expiry: Math.floor(expiresAtMs / 1000),

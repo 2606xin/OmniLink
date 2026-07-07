@@ -8,10 +8,15 @@
     "packages/*"
   ],
   "scripts": {
-    "signaling": "npm run start -w @omnilink/device --if-present -- signaling",
+    "signaling": "npm run signaling -w @omnilink/device",
     "device": "npm run device -w @omnilink/device",
+    "device:virtual": "npm run virtual -w @omnilink/device",
+    "device:light": "npm run light -w @omnilink/device",
+    "device:ac": "npm run ac -w @omnilink/device",
+    "device:speaker": "npm run speaker -w @omnilink/device",
     "ai": "npm run start -w @omnilink/ai",
     "ai:serve": "npm run serve -w @omnilink/ai",
+    "ai:serve:p2p": "AI_EXECUTOR=p2p npm run serve -w @omnilink/ai",
     "web": "npm run dev -w @omnilink/web",
     "dev:web": "npm --workspace packages/web run dev",
     "build:web": "npm --workspace packages/web run build",
