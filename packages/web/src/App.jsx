@@ -45,6 +45,23 @@ function App() {
     setEventLog((current) => [event, ...current].slice(0, 8));
   }
 
+  function updateDevice(deviceId, patch) {
+    setDevices((current) => current.map((device) => {
+      if (device.id !== deviceId && device.deviceId !== deviceId) return device;
+      const definedPatch = Object.fromEntries(
+        Object.entries(patch).filter(([, value]) => value !== undefined),
+      );
+      return {
+        ...device,
+        ...definedPatch,
+        state: {
+          ...(device.state ?? {}),
+          ...(definedPatch.state ?? {}),
+        },
+      };
+    }));
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -92,14 +109,15 @@ function App() {
         devices={devices}
         selectedDevice={selectedDevice}
         onEvent={appendEvent}
+        onDeviceUpdate={updateDevice}
         t={t}
       />
 
       <div className="workspace-grid">
-        <WalletPanel wallet={wallet} onWalletChange={setWallet} t={t} />
+        <WalletPanel wallet={wallet} onWalletChange={setWallet} onEvent={appendEvent} t={t} />
         <DeviceList devices={devices} selectedDeviceId={selectedDeviceId} onSelect={setSelectedDeviceId} t={t} />
-        <ControlPanel wallet={wallet} device={selectedDevice} onEvent={appendEvent} t={t} />
-        <AgentPanel wallet={wallet} devices={devices} onEvent={appendEvent} t={t} />
+        <ControlPanel wallet={wallet} device={selectedDevice} onEvent={appendEvent} onDeviceUpdate={updateDevice} t={t} />
+        <AgentPanel wallet={wallet} devices={devices} onEvent={appendEvent} onDeviceUpdate={updateDevice} t={t} />
       </div>
 
       <section className="panel event-panel">

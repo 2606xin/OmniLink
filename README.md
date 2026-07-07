@@ -364,6 +364,24 @@ cd packages/device && node src/p2p-smoke.js
 
 ---
 
+## Integration Demo
+
+The frontend now uses one preferred local API:
+
+```bash
+VITE_OMNILINK_API=http://127.0.0.1:8787
+```
+
+Run the complete repeatable demo verification with:
+
+```bash
+npm run test:integration
+```
+
+`POST /chat` executes accepted tools on the server and returns `toolResults`.
+The frontend displays those results and does not execute the command again.
+See [API contracts](./docs/api-contracts.md) for the current integration shape.
+
 ## License
 
 [MIT](./LICENSE)

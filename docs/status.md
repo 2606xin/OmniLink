@@ -1,41 +1,34 @@
 # Current Status
 
-## Today
+## Integration Demo
 
-- [x] Scaffold Web frontend package.
-- [x] Add mock device registry data.
-- [x] Add TronLink-first wallet adapter with mock fallback.
-- [x] Add device control actions through a mock P2P adapter.
-- [x] Add Agent UI with mock function-calling output.
-- [x] Add env-driven API mode with mock fallback.
-- [x] Add frontend API contract document.
-- [x] Add backend API implementation guide.
-- [x] Add integration console with service health checks.
-- [x] Add one-click demo flow runner.
-- [x] Add Chinese/English language switcher with Chinese as default.
-- [ ] Replace mock adapters with team-owned contract, P2P, and AI APIs when service URLs are ready.
+- [x] Unified frontend API base at `http://127.0.0.1:8787`.
+- [x] Legacy three-URL environment variables retained as fallbacks.
+- [x] `/chat` defined as server-executed with structured `toolResults`.
+- [x] Removed frontend tool re-execution and duplicate Demo Flow commands.
+- [x] Shared mock authorization state defaults to deny, then persists grants.
+- [x] Chain mode rejects empty or invalid TRON addresses.
+- [x] Missing TronLink is surfaced when the backend reports chain mode.
+- [x] Root signaling command and cross-platform virtual-device scripts fixed.
+- [x] Frontend displays device state, transaction ID, request ID, source, and transport.
+- [x] Device package includes a real child-process P2P test.
+- [x] Full frontend-to-virtual-lock Playwright test added.
 
-## Integration Contracts Needed
+## Runtime Contract
 
-| Area | Owner | Needed by Web |
-| --- | --- | --- |
-| Contract | good person | ABI path, Nile contract address, `checkAccess`, `grantAccess` call shape |
-| Device/P2P | hill son | signaling server URL, `deviceId`, command JSON schema |
-| AI Agent | Russssty | chat endpoint, function-call response format |
+- API contract: `docs/api-contracts.md`
+- Backend guide: `docs/backend-api-implementation.md`
+- Frontend env template: `packages/web/.env.example`
+- Integration command: `npm run test:integration`
 
-## API Contract
+## Demo Modes
 
-- `docs/api-contracts.md`
-- `docs/backend-api-implementation.md`
-- `packages/web/.env.example`
+- Stable local demo: mock authorization plus real WebRTC P2P.
+- Nile scenario: contract address `TBZFyNyCBrKq5R6TXhF9rQCLgd2APQcvNx`.
+- Frontend default language: Chinese, switchable to English.
 
-## Web Mock Adapter Files
+## Remaining Team Work
 
-- `packages/web/src/lib/config.js`
-- `packages/web/src/lib/health.js`
-- `packages/web/src/lib/http.js`
-- `packages/web/src/lib/i18n.js`
-- `packages/web/src/lib/wallet.js`
-- `packages/web/src/lib/registry.js`
-- `packages/web/src/lib/peer.js`
-- `packages/web/src/lib/aiClient.js`
+- Validate the Nile contract flow with TronLink and a funded test wallet.
+- Assess dependency audit findings separately; do not use `npm audit fix --force`.
+- Merge this integration branch into `develop` after team review.

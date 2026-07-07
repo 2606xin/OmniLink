@@ -1,13 +1,11 @@
-import { Bot, Send, Wrench } from "lucide-react";
+import { Bot, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { askAgent } from "../lib/aiClient";
-import { sendDeviceCommand } from "../lib/peer";
 
-export function AgentPanel({ wallet, devices, onEvent, t }) {
+export function AgentPanel({ wallet, devices, onEvent, onDeviceUpdate, t }) {
   const [message, setMessage] = useState(t("agent.defaultMessage"));
   const [agentState, setAgentState] = useState({
     reply: t("agent.ready"),
-    toolCall: null,
     toolResults: [],
   });
   const [isThinking, setIsThinking] = useState(false);
@@ -16,7 +14,7 @@ export function AgentPanel({ wallet, devices, onEvent, t }) {
     setMessage(t("agent.defaultMessage"));
     setAgentState((current) => ({
       ...current,
-      reply: current.toolCall ? current.reply : t("agent.ready"),
+      reply: current.toolResults?.length ? current.reply : t("agent.ready"),
     }));
   }, [t]);
 
@@ -27,9 +25,10 @@ export function AgentPanel({ wallet, devices, onEvent, t }) {
     setIsThinking(true);
     const result = await askAgent({ message, devices, account: wallet?.address });
     setAgentState(result);
+    applyToolResults(result.toolResults, onDeviceUpdate);
     onEvent({
       title: t("demo.agentReplied"),
-      detail: `${result.source ?? "agent"}${result.model ? ` · ${result.model}` : ""}`,
+      detail: `${result.source ?? "agent"}${result.model ? ` · ${result.model}` : ""} · ${result.execution ?? "completed"}`,
     });
     if (result.fallbackReason) {
       onEvent({
@@ -38,15 +37,6 @@ export function AgentPanel({ wallet, devices, onEvent, t }) {
       });
     }
     setIsThinking(false);
-  }
-
-  async function handleRunTool() {
-    if (!agentState.toolCall) return;
-    const result = await sendDeviceCommand(agentState.toolCall.arguments);
-    onEvent({
-      title: t("agent.toolExecuted"),
-      detail: `${result.action} -> ${result.deviceId}. ${t("source")}: ${result.source}.`,
-    });
   }
 
   return (
@@ -61,11 +51,22 @@ export function AgentPanel({ wallet, devices, onEvent, t }) {
 
       <div className="chat-output">
         <p>{agentState.reply}</p>
-        {agentState.toolCall && (
-          <pre>{JSON.stringify(agentState.toolCall, null, 2)}</pre>
-        )}
         {agentState.toolResults?.length > 0 && (
-          <pre>{JSON.stringify(agentState.toolResults, null, 2)}</pre>
+          <div className="tool-results">
+            {agentState.toolResults.map((toolResult, index) => (
+              <article className="tool-result" key={`${toolResult.name}-${index}`}>
+                <strong>{toolResult.name}</strong>
+                <small>
+                  {toolResult.result?.ok ? "OK" : "ERROR"}
+                  {" · "}
+                  {toolResult.args?.deviceId ?? "-"}
+                  {" · "}
+                  {toolResult.args?.action ?? toolResult.result?.source ?? "-"}
+                </small>
+                <small>{JSON.stringify(toolResult.result)}</small>
+              </article>
+            ))}
+          </div>
         )}
       </div>
 
@@ -80,11 +81,23 @@ export function AgentPanel({ wallet, devices, onEvent, t }) {
           {isThinking ? t("agent.thinking") : t("agent.ask")}
         </button>
       </form>
-
-      <button className="secondary-button" onClick={handleRunTool} disabled={!agentState.toolCall}>
-        <Wrench size={18} />
-        {t("agent.runTool")}
-      </button>
     </section>
   );
+}
+
+function applyToolResults(toolResults = [], onDeviceUpdate) {
+  for (const toolResult of toolResults) {
+    const result = toolResult.result;
+    const deviceId = result?.deviceId ?? toolResult.args?.deviceId;
+    if (!result?.ok || !deviceId) continue;
+    onDeviceUpdate(deviceId, {
+      state: result.state,
+      access: result.granted ? "granted" : undefined,
+      expiresAt: result.expiresAt,
+      lastTxId: result.txId,
+      lastRequestId: result.requestId,
+      lastTransport: result.transport,
+      lastSource: result.source,
+    });
+  }
 }

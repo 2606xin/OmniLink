@@ -17,7 +17,10 @@ export async function sendDeviceCommand({ deviceId, action }) {
         action: result.action ?? action,
         transport: result.transport ?? "p2p-api",
         receivedAt: result.receivedAt ?? new Date().toLocaleTimeString(),
-        source: "peer-api",
+        state: result.state,
+        error: result.error,
+        code: result.code,
+        source: result.source ?? "peer-api",
       };
     } catch (error) {
       console.warn("[OmniLink] peer API failed, using mock command result.", error);
@@ -38,6 +41,11 @@ async function mockDeviceCommand({ deviceId, action }, fallbackReason) {
     action,
     transport: "mock-p2p",
     receivedAt: new Date().toLocaleTimeString(),
+    state: action === "unlock"
+      ? { locked: false }
+      : action === "lock"
+        ? { locked: true }
+        : {},
     source: "mock-peer",
     fallbackReason,
   };

@@ -4,8 +4,8 @@
  */
 import { createPeerChannel } from "./peer-channel.js";
 
-const SIGNALING_URL = "ws://localhost:8080";
-const ROOM = "smoke-test-room";
+const SIGNALING_URL = process.env.SIGNALING_URL || "ws://localhost:8080";
+const ROOM = process.env.P2P_SMOKE_ROOM || "smoke-test-room";
 
 let received = 0;
 const done = () => {

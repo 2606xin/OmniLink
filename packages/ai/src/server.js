@@ -2,6 +2,7 @@ import http from "node:http";
 import { createButler, createMockRuntime, DeviceRouter } from "./index.js";
 import { createPersistentP2PExecutor } from "./p2p-persistent.js";
 import { createChainRuntime, isChainConfigured } from "./chain-runtime.js";
+import { formatExecutedChatResponse } from "./api-contract.js";
 import { loadEnv } from "./env.js";
 
 loadEnv();
@@ -21,13 +22,17 @@ const p2pExecutor = USE_P2P ? createPersistentP2PExecutor({
 // Chain runtime: auto-detect if DEVICE_REGISTRY_ADDRESS is configured
 const USE_CHAIN = isChainConfigured();
 let chainRuntime = null;
+let chainRuntimeError = null;
+const mockAccessStore = new Map();
+const mockRuntime = createMockRuntime({ accessStore: mockAccessStore });
 
 if (USE_CHAIN) {
   createChainRuntime().then(rt => {
     chainRuntime = rt;
     console.log("⛓️  Chain runtime ready (TRON DeviceRegistry)");
   }).catch(err => {
-    console.warn("⚠️  Chain runtime init failed, falling back to mock:", err.message);
+    chainRuntimeError = err;
+    console.error("⛔ Chain runtime init failed:", err.message);
   });
 }
 
@@ -54,7 +59,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && req.url === "/devices") {
-      const rt = chainRuntime || createMockRuntime();
+      const rt = getRuntime();
       const devices = await rt.listDevices({ userAddress: "demo-owner" });
       sendJson(res, 200, { ok: true, devices });
       return;
@@ -62,7 +67,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && req.url === "/access/check") {
       const body = await readJson(req);
-      const rt = chainRuntime || createMockRuntime();
+      const rt = getRuntime();
       const allowed = await rt.checkAccess(body.deviceId, body.walletAddress);
       sendJson(res, 200, { ok: true, allowed, walletAddress: body.walletAddress, deviceId: body.deviceId, expiresAt: allowed ? "permanent" : null, source: chainRuntime ? "chain" : "mock" });
       return;
@@ -70,7 +75,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && req.url === "/access/grant") {
       const body = await readJson(req);
-      const rt = chainRuntime || createMockRuntime();
+      const rt = getRuntime();
       const result = await rt.grantAccess({ deviceId: body.deviceId, userAddress: body.walletAddress, durationHours: body.durationHours });
       sendJson(res, 200, { ok: true, ...result });
       return;
@@ -87,8 +92,7 @@ const server = http.createServer(async (req, res) => {
         const result = await p2pExecutor(deviceId, { action });
         sendJson(res, 200, { ok: true, ...result });
       } else {
-        const runtime = createMockRuntime();
-        const result = await runtime.executor(deviceId, { action });
+        const result = await mockRuntime.executor(deviceId, { action });
         sendJson(res, 200, result);
       }
       return;
@@ -117,7 +121,7 @@ server.listen(PORT, HOST, () => {
 
 async function handleChat(body) {
   const devices = Array.isArray(body.devices) ? body.devices : undefined;
-  const runtime = createMockRuntime({ devices });
+  const runtime = createMockRuntime({ devices, accessStore: mockAccessStore });
 
   // P2P 模式：用真实 executor 替换 mock executor，其余保持 mock runtime
   const routerOpts = USE_P2P
@@ -149,31 +153,17 @@ async function handleChat(body) {
     devices,
   });
 
-  return {
-    ok: true,
-    sessionId: body.sessionId ?? "demo-session",
-    reply: result.reply,
-    toolCall: toWebToolCall(result.toolResults),
-    toolCalls: result.toolCalls,
-    toolResults: result.toolResults,
-    source: result.source,
-    model: result.model,
-    fallbackReason: result.fallbackReason,
-  };
+  return formatExecutedChatResponse({
+    sessionId: body.sessionId,
+    result,
+  });
 }
 
-function toWebToolCall(toolResults = []) {
-  const control = toolResults.find((item) => item.name === "control_device" && item.result?.ok === true);
-  if (!control) return null;
-  const { deviceId, action, value } = control.args;
-  return {
-    name: "sendDeviceCommand",
-    arguments: {
-      deviceId,
-      action,
-      value,
-    },
-  };
+function getRuntime() {
+  if (!USE_CHAIN) return mockRuntime;
+  if (chainRuntime) return chainRuntime;
+  if (chainRuntimeError) throw new Error(`chain runtime unavailable: ${chainRuntimeError.message}`);
+  throw new Error("chain runtime is still initializing");
 }
 
 function setCorsHeaders(res) {

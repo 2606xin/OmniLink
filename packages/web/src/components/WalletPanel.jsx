@@ -1,10 +1,22 @@
 import { Wallet, RefreshCw } from "lucide-react";
+import { useState } from "react";
 import { connectTronWallet } from "../lib/wallet";
 
-export function WalletPanel({ wallet, onWalletChange, t }) {
+export function WalletPanel({ wallet, onWalletChange, onEvent, t }) {
+  const [error, setError] = useState("");
+
   async function handleConnect() {
-    const nextWallet = await connectTronWallet();
-    onWalletChange(nextWallet);
+    setError("");
+    try {
+      const nextWallet = await connectTronWallet();
+      onWalletChange(nextWallet);
+    } catch (connectError) {
+      setError(connectError.message);
+      onEvent?.({
+        title: t("wallet.connectionFailed"),
+        detail: connectError.message,
+      });
+    }
   }
 
   return (
@@ -27,6 +39,7 @@ export function WalletPanel({ wallet, onWalletChange, t }) {
         <RefreshCw size={18} />
         {wallet ? t("wallet.reconnect") : t("wallet.connect")}
       </button>
+      {error && <p className="inline-error">{error}</p>}
     </section>
   );
 }

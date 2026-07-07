@@ -18,6 +18,7 @@
  *   - Room event logging: join/leave with timestamps
  */
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import { WebSocketServer } from "ws";
 
@@ -241,6 +242,6 @@ export function startSignalingServer(port = PORT) {
 }
 
 // 仅在作为脚本直接运行时启动（被测试 import 时不产生副作用）
-if (import.meta.main) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   startSignalingServer(PORT);
 }

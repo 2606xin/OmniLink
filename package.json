@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "scripts": {
-    "signaling": "npm run start -w @omnilink/device --if-present -- signaling",
+    "signaling": "npm run signaling -w @omnilink/device",
     "device": "npm run device -w @omnilink/device",
     "ai": "npm run start -w @omnilink/ai",
     "ai:serve": "npm run serve -w @omnilink/ai",
@@ -16,10 +16,14 @@
     "dev:web": "npm --workspace packages/web run dev",
     "build:web": "npm --workspace packages/web run build",
     "preview:web": "npm --workspace packages/web run preview",
-    "contracts:deploy": "npm run deploy -w @omnilink/contracts"
+    "contracts:deploy": "npm run deploy -w @omnilink/contracts",
+    "test:integration": "node tests/integration-demo.mjs"
   },
   "engines": {
     "node": ">=18"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.52.0"
+  }
 }

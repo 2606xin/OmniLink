@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 
 const DEFAULT_USER = "demo-owner";
 
-const defaultDevices = [
+export const defaultDevices = [
   {
     deviceId: "omnilink-lock-001",
     id: "omnilink-lock-001",
     name: "Lab Door Lock",
     type: "Smart Lock",
-    access: "granted",
+    access: "pending",
     status: "online",
     state: { locked: true },
   },
@@ -34,7 +34,7 @@ const defaultDevices = [
 
 export function createMockRuntime(options = {}) {
   const devices = normalizeDevices(options.devices?.length ? options.devices : defaultDevices);
-  const access = new Map();
+  const access = options.accessStore ?? new Map();
 
   for (const device of devices) {
     if (device.access === "granted") {
@@ -47,14 +47,14 @@ export function createMockRuntime(options = {}) {
       const userAddress = context.userAddress ?? DEFAULT_USER;
       return devices.map((device) => ({
         ...device,
-        access: isAllowed(access, userAddress, device.deviceId, device.access) ? "granted" : device.access,
+        access: isAllowed(access, userAddress, device.deviceId) ? "granted" : device.access,
       }));
     },
 
     checkAccess: async (deviceId, userAddress = DEFAULT_USER, context = {}) => {
       const device = findDevice(devices, deviceId);
       if (!device) return false;
-      return isAllowed(access, userAddress, device.deviceId, device.access)
+      return isAllowed(access, userAddress, device.deviceId)
         || context.allowMockAccess === true;
     },
 
@@ -101,6 +101,7 @@ export function createMockRuntime(options = {}) {
       return {
         ok: true,
         granted: true,
+        txId: `mock-tx-${randomUUID()}`,
         deviceId: device.deviceId,
         userAddress: grantedTo,
         expiry: Math.floor(expiresAtMs / 1000),
@@ -141,8 +142,7 @@ function accessKey(userAddress, deviceId) {
   return `${userAddress ?? DEFAULT_USER}:${deviceId}`;
 }
 
-function isAllowed(access, userAddress, deviceId, defaultAccess) {
-  if (defaultAccess === "granted") return true;
+function isAllowed(access, userAddress, deviceId) {
   const expiry = access.get(accessKey(userAddress, deviceId));
   return Boolean(expiry && expiry > Math.floor(Date.now() / 1000));
 }

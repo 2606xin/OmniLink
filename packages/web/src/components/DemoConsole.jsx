@@ -12,10 +12,9 @@ const demoSteps = [
   { key: "grant", labelKey: "demo.stepGrant" },
   { key: "unlock", labelKey: "demo.stepUnlock" },
   { key: "ask", labelKey: "demo.stepAsk" },
-  { key: "runTool", labelKey: "demo.stepRunTool" },
 ];
 
-export function DemoConsole({ wallet, onWalletChange, devices, selectedDevice, onEvent, t }) {
+export function DemoConsole({ wallet, onWalletChange, devices, selectedDevice, onEvent, onDeviceUpdate, t }) {
   const [serviceStatuses, setServiceStatuses] = useState([]);
   const [isChecking, setIsChecking] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -66,6 +65,13 @@ export function DemoConsole({ wallet, onWalletChange, devices, selectedDevice, o
         deviceId: selectedDevice.id,
         durationHours: 24,
       });
+      if (!grant.ok) throw new Error(grant.error ?? "Grant access failed");
+      onDeviceUpdate(selectedDevice.id, {
+        access: "granted",
+        expiresAt: grant.expiresAt,
+        lastTxId: grant.txId,
+        lastSource: grant.source,
+      });
       onEvent({
         title: t("demo.accessGranted"),
         detail: `${grant.txId} ${t("for")} ${selectedDevice.id}. ${t("source")}: ${grant.source}.`,
@@ -75,6 +81,13 @@ export function DemoConsole({ wallet, onWalletChange, devices, selectedDevice, o
       const command = await sendDeviceCommand({
         deviceId: selectedDevice.id,
         action: "unlock",
+      });
+      if (!command.ok) throw new Error(command.error ?? "Device command failed");
+      onDeviceUpdate(selectedDevice.id, {
+        state: command.state,
+        lastRequestId: command.requestId,
+        lastTransport: command.transport,
+        lastSource: command.source,
       });
       onEvent({
         title: t("demo.deviceCommand"),
@@ -89,22 +102,26 @@ export function DemoConsole({ wallet, onWalletChange, devices, selectedDevice, o
       });
       onEvent({
         title: t("demo.agentReplied"),
-        detail: agent.toolCall ? `${t("demo.toolSuggested")}: ${agent.toolCall.name}.` : t("demo.noTool"),
+        detail: `${agent.toolResults.length} ${t("demo.executedResults")}. ${t("source")}: ${agent.source}.`,
       });
-
-      setActiveStep("runTool");
-      if (agent.toolCall?.name === "sendDeviceCommand") {
-        const toolResult = await sendDeviceCommand(agent.toolCall.arguments);
-        onEvent({
-          title: t("demo.complete"),
-          detail: `${toolResult.action} -> ${toolResult.deviceId}. ${t("source")}: ${toolResult.source}.`,
-        });
-      } else {
-        onEvent({
-          title: t("demo.complete"),
-          detail: t("demo.textOnly"),
+      for (const toolResult of agent.toolResults) {
+        const result = toolResult.result;
+        const deviceId = result?.deviceId ?? toolResult.args?.deviceId;
+        if (!result?.ok || !deviceId) continue;
+        onDeviceUpdate(deviceId, {
+          state: result.state,
+          access: result.granted ? "granted" : undefined,
+          expiresAt: result.expiresAt,
+          lastTxId: result.txId,
+          lastRequestId: result.requestId,
+          lastTransport: result.transport,
+          lastSource: result.source,
         });
       }
+      onEvent({
+        title: t("demo.complete"),
+        detail: agent.reply,
+      });
     } catch (error) {
       onEvent({
         title: t("demo.failedTitle"),

@@ -30,7 +30,8 @@ export async function checkAccess(walletAddress, deviceId) {
         walletAddress,
         deviceId,
         expiresAt: result.expiresAt ?? "Unknown",
-        source: "registry-api",
+        source: result.source ?? "registry-api",
+        error: result.error,
       };
     } catch (error) {
       console.warn("[OmniLink] checkAccess API failed, using mock result.", error);
@@ -56,7 +57,10 @@ export async function grantAccess({ walletAddress, deviceId, durationHours }) {
         walletAddress,
         deviceId,
         durationHours,
-        source: "registry-api",
+        expiresAt: result.expiresAt,
+        expiry: result.expiry,
+        source: result.source ?? "registry-api",
+        error: result.error,
       };
     } catch (error) {
       console.warn("[OmniLink] grantAccess API failed, using mock result.", error);
@@ -86,6 +90,7 @@ function mockGrantAccess({ walletAddress, deviceId, durationHours }, fallbackRea
     walletAddress,
     deviceId,
     durationHours,
+    expiresAt: new Date(Date.now() + durationHours * 60 * 60 * 1000).toISOString(),
     source: "mock-registry",
     fallbackReason,
   };

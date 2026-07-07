@@ -12,11 +12,12 @@ export async function askAgent({ message, devices, account }) {
 
       return {
         reply: result.reply ?? "Agent returned an empty reply.",
-        toolCall: result.toolCall ?? null,
         toolCalls: result.toolCalls ?? [],
         toolResults: result.toolResults ?? [],
         model: result.model,
-        source: "ai-api",
+        execution: result.execution ?? "completed",
+        source: result.source ?? "ai-api",
+        fallbackReason: result.fallbackReason,
       };
     } catch (error) {
       console.warn("[OmniLink] AI API failed, using mock Agent result.", error);
@@ -41,15 +42,31 @@ async function mockAgentReply({ message, devices }, fallbackReason) {
       ? "turn_on"
       : "lock";
 
+  const state = action === "unlock"
+    ? { locked: false }
+    : action === "lock"
+      ? { locked: true }
+      : action === "turn_on"
+        ? { on: true }
+        : {};
+
   return {
-    reply: `I can ${action.replace("_", " ")} ${device.name}. Authorization check is mocked for now.`,
-    toolCall: {
-      name: "sendDeviceCommand",
-      arguments: {
+    reply: `Executed ${action.replace("_", " ")} for ${device.name} in mock mode.`,
+    toolCalls: [{ name: "control_device", args: { deviceId: device.id, action } }],
+    toolResults: [{
+      name: "control_device",
+      args: { deviceId: device.id, action },
+      result: {
+        ok: true,
         deviceId: device.id,
         action,
+        state,
+        source: "mock-ai",
+        transport: "mock-executor",
+        requestId: crypto.randomUUID(),
       },
-    },
+    }],
+    execution: "completed",
     source: "mock-ai",
     fallbackReason,
   };

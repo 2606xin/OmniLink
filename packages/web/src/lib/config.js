@@ -1,7 +1,10 @@
+const unifiedBaseUrl = normalizeBaseUrl(import.meta.env.VITE_OMNILINK_API);
+
 export const apiConfig = {
-  registryBaseUrl: normalizeBaseUrl(import.meta.env.VITE_OMNILINK_REGISTRY_API),
-  peerBaseUrl: normalizeBaseUrl(import.meta.env.VITE_OMNILINK_PEER_API),
-  aiBaseUrl: normalizeBaseUrl(import.meta.env.VITE_OMNILINK_AI_API),
+  unifiedBaseUrl,
+  registryBaseUrl: unifiedBaseUrl || normalizeBaseUrl(import.meta.env.VITE_OMNILINK_REGISTRY_API),
+  peerBaseUrl: unifiedBaseUrl || normalizeBaseUrl(import.meta.env.VITE_OMNILINK_PEER_API),
+  aiBaseUrl: unifiedBaseUrl || normalizeBaseUrl(import.meta.env.VITE_OMNILINK_AI_API),
 };
 
 export function getRuntimeMode() {

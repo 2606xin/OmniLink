@@ -23,9 +23,12 @@ function getTronWeb() {
   if (!TronWeb || typeof TronWeb !== "function") throw new Error("TronWeb not loaded (check import)");
 
   const fullNode = process.env.TRON_FULL_NODE || "https://nile.trongrid.io";
-  const privateKey = process.env.TRON_PRIVATE_KEY || "0000000000000000000000000000000000000000000000000000000000000001";
+  const options = { fullHost: fullNode };
+  if (process.env.TRON_PRIVATE_KEY) {
+    options.privateKey = process.env.TRON_PRIVATE_KEY;
+  }
 
-  _tronWeb = new TronWeb({ fullHost: fullNode, privateKey });
+  _tronWeb = new TronWeb(options);
   return _tronWeb;
 }
 
@@ -84,18 +87,7 @@ export async function createChainRuntime() {
     },
 
     checkAccess: async (deviceId, userAddress = "", context = {}) => {
-      try {
-        // Skip chain call if userAddress is not a valid TRON address (demo mode)
-        if (!isValidTronAddress(userAddress)) {
-          return true; // allow in demo mode
-        }
-        const allowed = await contract.checkAccess(deviceId, userAddress).call();
-        return Boolean(allowed);
-      } catch (err) {
-        console.warn("[chain-runtime] checkAccess failed:", err.message);
-        // Fallback: allow in demo mode
-        return context.allowMockAccess === true;
-      }
+      return checkChainAccess(contract, deviceId, userAddress);
     },
 
 
@@ -176,4 +168,18 @@ export function isChainConfigured() {
 export function isValidTronAddress(addr) {
   if (!addr || typeof addr !== 'string') return false;
   return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
+}
+
+export async function checkChainAccess(contract, deviceId, userAddress) {
+  if (!isValidTronAddress(userAddress)) {
+    return false;
+  }
+
+  try {
+    const allowed = await contract.checkAccess(deviceId, userAddress).call();
+    return Boolean(allowed);
+  } catch (err) {
+    console.warn("[chain-runtime] checkAccess failed:", err.message);
+    return false;
+  }
 }
