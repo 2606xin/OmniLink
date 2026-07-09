@@ -18,6 +18,13 @@
 - [x] Add real-device candidate models for HomeKit desk lamp and IR-controlled legacy AC.
 - [x] Add browser-based big-screen receiver `screen-office-001` for the fastest real-device MVP path.
 - [x] Add mock-chain device binding flow: display bind code -> wallet bind -> authorized display commands.
+- [x] Add visible wallet-provider diagnostics for TronLink / OKX TRON detection, while preserving mock fallback.
+- [x] Add TRX balance display after real TRON wallet connection.
+- [x] Add a Nile network warning when TronLink is still connected to TRON mainnet or an unknown network.
+- [x] Add a full-page ambient OmniLink Core product-story animation connecting wallet, identity, chain, AI, access, P2P, things, and state-stream nodes.
+- [x] Split Web into `/` product intro + wallet connect and `/console` operational demo console.
+- [x] Expand `/` into the A+B+C homepage: OmniLink Core hero, authorization flow story, and read-only console preview.
+- [x] Add lightweight in-app navigation between `/` and `/console` so wallet state survives page transitions.
 - [ ] Replace mock adapters with team-owned contract, P2P, and AI APIs when service URLs are ready.
 - [ ] Pair an owned HomeKit lamp or add a Home Assistant/BroadLink bridge before sending real physical commands.
 

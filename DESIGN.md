@@ -61,6 +61,9 @@ Use subtle animated mesh/grid lines and small accent glows only to support struc
 ## Components
 
 - Top bar: brand, runtime/network badges, language, display link, glassy dark surface.
+- Ambient background: a full-page `OmniLink Core` / intelligent Link subject sits behind the console and connects abstract capability nodes: wallet, device identity, chain registry, AI Agent, access credential, P2P channel, things network, and state stream. It is a product-story animation, not a real-device map, and must never block the control surface.
+- Home page: `/` is a product-introduction page with the full ambient animation as the main visual, wallet connection, and a clear route to the console. It uses an A+B+C structure: full-screen OmniLink Core hero, a five-step authorization-to-control flow, and a read-only console preview CTA. It should stay sparse enough for the animation to be visible.
+- Console page: `/console` contains the operational demo surfaces for wallet, registry, access, device commands, Agent tools, and logs.
 - Hero: compact product state summary with a lightweight 2.5D authorization topology, black crypto grid backdrop, not a marketing hero.
 - Hero topology: Wallet, Registry / Chain, Device, and AI Agent nodes connected by subtle SVG packet lines. It explains the demo loop without becoming a heavy 3D scene.
 - Device list: card-like selectable rows with icon, status, and access badge.
@@ -79,7 +82,7 @@ Use subtle animated mesh/grid lines and small accent glows only to support struc
 ## Motion
 
 - Keep motion minimal: hover lift/tint, active border, and reduced-motion safe transitions.
-- Background motion may use slow data-grid drift, a soft scanline, and subtle topology packet flow. It must be non-interactive and disabled under `prefers-reduced-motion`.
+- Background motion may use slow data-grid drift, a soft scanline, the ambient OmniLink Core graph, and subtle topology packet flow. It must be non-interactive and disabled under `prefers-reduced-motion`.
 - Avoid animated blobs, bokeh, particle storms, and hero-poster effects.
 
 ## Accessibility
@@ -90,7 +93,7 @@ Use subtle animated mesh/grid lines and small accent glows only to support struc
 
 ## Prohibited
 
-- Full-screen marketing hero.
+- Generic full-screen marketing hero that hides the product loop.
 - Decorative orb/bokeh backgrounds.
 - Purple-heavy, beige-heavy, orange-brown, or generic dark-blue visual themes.
 - Inert controls in the core wallet -> device -> access -> command -> agent demo loop.
