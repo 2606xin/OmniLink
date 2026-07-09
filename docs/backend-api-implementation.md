@@ -108,6 +108,33 @@ Response:
 }
 ```
 
+### `POST /devices/bind`
+
+Purpose: Bind a device to a wallet before commands are accepted. For browser-display MVPs, the device shows a bind code on screen; the user submits the same code from the Web control panel. The current local API returns a mock-chain binding transaction.
+
+Request:
+
+```json
+{
+  "walletAddress": "TMock8JbQWj5rG9A4Demo",
+  "deviceId": "screen-office-001",
+  "bindCode": "481185"
+}
+```
+
+Response:
+
+```json
+{
+  "ok": true,
+  "deviceId": "screen-office-001",
+  "owner": "TMock8JbQWj5rG9A4Demo",
+  "bindCode": "481185",
+  "txId": "mock-bind-19f...",
+  "source": "mock-chain-binding"
+}
+```
+
 ### `POST /access/grant`
 
 Purpose: Grant temporary access on-chain or mock the transaction during early integration.
@@ -167,6 +194,28 @@ Response:
   "receivedAt": "14:20:00"
 }
 ```
+
+### Browser Display Receiver
+
+For demo screens that can open a browser, the current local AI API supports a display bridge.
+
+- Big-screen page: `http://<web-host>:5173/display.html?deviceId=screen-office-001`
+- Short route: `http://<web-host>:5173/d`
+- Event stream: `GET /display/events?deviceId=screen-office-001`
+- Current state: `GET /display/state?deviceId=screen-office-001`
+- Command entrypoint: `POST /commands`
+
+The display starts unbound. It shows bind code `481185`; `POST /commands` rejects display actions with `device_not_bound` until `POST /devices/bind` succeeds.
+
+Supported actions:
+
+- `show_message`
+- `show_qr`
+- `set_theme`
+- `clear`
+- `show_device_status`
+
+This is the fastest real-device MVP path because it does not require pairing a third-party IoT device or using a private vendor protocol.
 
 ## AI Agent API
 

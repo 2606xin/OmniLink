@@ -98,6 +98,33 @@ Response:
 }
 ```
 
+### POST `/devices/bind`
+
+Purpose: bind a discoverable or browser-based device to a wallet before commands are accepted. The current local API returns a mock-chain binding transaction; the production contract API should replace `source` and `txId` with the real on-chain result.
+
+Request:
+
+```json
+{
+  "walletAddress": "TMock8JbQWj5rG9A4Demo",
+  "deviceId": "screen-office-001",
+  "bindCode": "481185"
+}
+```
+
+Response:
+
+```json
+{
+  "ok": true,
+  "deviceId": "screen-office-001",
+  "owner": "TMock8JbQWj5rG9A4Demo",
+  "bindCode": "481185",
+  "txId": "mock-bind-19f...",
+  "source": "mock-chain-binding"
+}
+```
+
 ### POST `/access/grant`
 
 Request:
@@ -153,6 +180,48 @@ Response:
   "action": "unlock",
   "transport": "webrtc-p2p",
   "receivedAt": "14:20:00"
+}
+```
+
+### Display Receiver
+
+The local AI API can also act as a simple screen bridge for a browser-based display device.
+
+Open this page on the big screen:
+
+```text
+http://<web-host>:5173/display.html?deviceId=screen-office-001
+```
+
+Short local route:
+
+```text
+http://<web-host>:5173/d
+```
+
+The page connects to:
+
+```text
+GET /display/events?deviceId=screen-office-001
+```
+
+Before binding, the page shows its bind code and `POST /commands` rejects display actions with `device_not_bound`. Bind it through `POST /devices/bind`, then send display actions.
+
+Supported display actions through `POST /commands`:
+
+- `show_message`
+- `show_qr`
+- `set_theme`
+- `clear`
+- `show_device_status`
+
+Example command:
+
+```json
+{
+  "deviceId": "screen-office-001",
+  "action": "show_message",
+  "message": "OmniLink authorization verified. Welcome to the demo."
 }
 ```
 

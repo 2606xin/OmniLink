@@ -3,8 +3,12 @@ const UNLOCK_WORDS = ["unlock", "open", "\u5f00\u9501", "\u89e3\u9501", "\u5f00\
 const STATUS_WORDS = ["status", "state", "\u72b6\u6001", "\u600e\u4e48\u6837"];
 const LIGHT_WORDS = ["light", "lamp", "brightness", "\u706f", "\u4eae\u5ea6", "\u5f00\u706f", "\u5173\u706f", "\u7167\u660e"];
 const TEMP_WORDS = ["temperature", "temp", "air", "ac", "\u7a7a\u8c03", "\u6e29\u5ea6", "\u8c03\u6e29", "\u5236\u51b7", "\u5236\u70ed", "\u5ea6\u6570", "\u5ea6"];
+const POWER_ON_WORDS = ["turn on", "power on", "\u6253\u5f00", "\u5f00\u542f", "\u5f00\u7a7a\u8c03", "\u5f00\u706f"];
+const POWER_OFF_WORDS = ["turn off", "power off", "shut off", "\u5173\u95ed", "\u5173\u6389", "\u5173\u7a7a\u8c03", "\u5173\u706f"];
 const LIST_WORDS = ["devices", "device list", "what devices", "\u6709\u54ea\u4e9b", "\u8bbe\u5907"];
 const GRANT_WORDS = ["grant", "authorize", "access", "visitor", "guest", "\u6388\u6743", "\u8bbf\u5ba2", "\u4fdd\u6d01"];
+const DISPLAY_WORDS = ["screen", "display", "big screen", "\u5927\u5c4f", "\u5c4f\u5e55", "\u6295\u5c4f", "\u5c55\u793a"];
+const CLEAR_WORDS = ["clear", "reset", "\u6e05\u7a7a", "\u91cd\u7f6e"];
 
 export async function planLocalToolCalls(message, context = {}) {
   const text = String(message ?? "").trim();
@@ -32,6 +36,20 @@ export async function planLocalToolCalls(message, context = {}) {
   const device = pickDevice(text, devices);
   if (!device) return [{ name: "list_devices", args: {} }];
 
+  if (containsAny(lowered, DISPLAY_WORDS)) {
+    if (containsAny(lowered, CLEAR_WORDS)) {
+      return [{ name: "control_device", args: { deviceId: getDeviceId(device), action: "clear" } }];
+    }
+    return [{
+      name: "control_device",
+      args: {
+        deviceId: getDeviceId(device),
+        action: "show_message",
+        value: text,
+      },
+    }];
+  }
+
   if (containsAny(lowered, UNLOCK_WORDS)) {
     return [{ name: "control_device", args: { deviceId: getDeviceId(device), action: "unlock" } }];
   }
@@ -40,6 +58,12 @@ export async function planLocalToolCalls(message, context = {}) {
   }
   if (containsAny(lowered, STATUS_WORDS)) {
     return [{ name: "control_device", args: { deviceId: getDeviceId(device), action: "status" } }];
+  }
+  if (containsAny(lowered, POWER_ON_WORDS) && (containsAny(lowered, LIGHT_WORDS) || containsAny(lowered, TEMP_WORDS))) {
+    return [{ name: "control_device", args: { deviceId: getDeviceId(device), action: "turn_on" } }];
+  }
+  if (containsAny(lowered, POWER_OFF_WORDS) && (containsAny(lowered, LIGHT_WORDS) || containsAny(lowered, TEMP_WORDS))) {
+    return [{ name: "control_device", args: { deviceId: getDeviceId(device), action: "turn_off" } }];
   }
   if (containsAny(lowered, LIGHT_WORDS)) {
     return [{
@@ -99,12 +123,22 @@ function pickDevice(message, devices, forcedKind) {
   const kind = forcedKind
     ?? (containsAny(lowered, LIGHT_WORDS) ? "light"
       : containsAny(lowered, TEMP_WORDS) ? "temperature"
+        : containsAny(lowered, DISPLAY_WORDS) ? "display"
         : "lock");
+
+  if (kind === "light" && lowered.includes("\u53f0\u706f")) {
+    const deskLamp = devices.find((device) => {
+      const haystack = `${device.deviceId ?? device.id ?? ""} ${device.name ?? ""} ${device.type ?? ""}`.toLowerCase();
+      return haystack.includes("desk") || haystack.includes("midesklamp");
+    });
+    if (deskLamp) return deskLamp;
+  }
 
   return devices.find((device) => {
     const haystack = `${device.deviceId ?? device.id ?? ""} ${device.name ?? ""} ${device.type ?? ""}`.toLowerCase();
     if (kind === "light") return haystack.includes("light") || haystack.includes("lamp");
     if (kind === "temperature") return haystack.includes("air") || haystack.includes("temperature") || haystack.includes("ac");
+    if (kind === "display") return haystack.includes("display") || haystack.includes("screen");
     return haystack.includes("lock") || haystack.includes("door");
   }) ?? devices.find((device) => device.access === "granted") ?? devices[0];
 }

@@ -1,8 +1,10 @@
-import { Lock, Lightbulb, Speaker, Radio } from "lucide-react";
+import { Lock, Lightbulb, Monitor, Speaker, Radio, Snowflake } from "lucide-react";
 
 const iconByType = {
   "Smart Lock": Lock,
   Light: Lightbulb,
+  "Air Conditioner": Snowflake,
+  Display: Monitor,
   Speaker,
 };
 
@@ -33,9 +35,12 @@ export function DeviceList({ devices, selectedDeviceId, onSelect, t }) {
               </span>
               <span className="device-copy">
                 <strong>{device.name}</strong>
-                <small>{device.id}</small>
+                <small>{device.type} · {device.connection}</small>
               </span>
-              <span className={`status-dot ${device.status}`} />
+              <span className="device-row-side">
+                <span className={`access-pill mini ${device.access}`}>{device.access}</span>
+                <span className={`status-dot ${device.status}`} />
+              </span>
             </button>
           );
         })}

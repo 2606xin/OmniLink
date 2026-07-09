@@ -14,7 +14,12 @@
 - [x] Add one-click demo flow runner.
 - [x] Add Chinese/English language switcher with Chinese as default.
 - [x] Align root scripts and env examples for local Web + AI API + P2P virtual-device integration.
+- [x] Discover company-network MVP candidate: `MiDeskLampPro-E2C6` (`MJTD02YL`) via HomeKit mDNS at `192.168.20.85:80`.
+- [x] Add real-device candidate models for HomeKit desk lamp and IR-controlled legacy AC.
+- [x] Add browser-based big-screen receiver `screen-office-001` for the fastest real-device MVP path.
+- [x] Add mock-chain device binding flow: display bind code -> wallet bind -> authorized display commands.
 - [ ] Replace mock adapters with team-owned contract, P2P, and AI APIs when service URLs are ready.
+- [ ] Pair an owned HomeKit lamp or add a Home Assistant/BroadLink bridge before sending real physical commands.
 
 ## Integration Contracts Needed
 
@@ -37,6 +42,15 @@
 - `npm run ai:serve:p2p` starts the AI HTTP API on `http://127.0.0.1:8787` and sends commands through real WebRTC P2P.
 - Copy `packages/web/.env.example` to `packages/web/.env.local`; the example points registry, peer, and AI adapters at the local AI API, which currently implements all Web contract endpoints.
 
+## Real Device Candidates
+
+| Device | Discovery | Current role | Next requirement |
+| --- | --- | --- | --- |
+| Mi Desk Lamp Pro E2C6 | HomeKit `_hap._tcp`, `192.168.20.85:80`, model `MJTD02YL`, `sf=1` | Company MVP candidate | Confirm ownership/permission and provide HomeKit pairing code or bridge through Home Assistant |
+| Office Demo Screen | Browser display receiver, `screen-office-001` | Fastest real MVP target | Open `http://<web-host>:5173/d` or click Display mode on the Web app |
+| Living Room AC | Legacy IR remote | Home MVP target | Add BroadLink RM/ESP32 IR bridge before real control |
+| Midea MSmartHome camera | Vendor app/cloud | Evidence camera only for now | Use only if RTSP/ONVIF or official integration is available |
+
 ## Web Mock Adapter Files
 
 - `packages/web/src/lib/config.js`
@@ -47,3 +61,11 @@
 - `packages/web/src/lib/registry.js`
 - `packages/web/src/lib/peer.js`
 - `packages/web/src/lib/aiClient.js`
+
+## MVP Binding Flow
+
+- Open `http://<web-host>:5173/d` on the big screen.
+- The screen shows `screen-office-001` and bind code `481185`.
+- In the Web control panel, select `Office Demo Screen`, connect wallet, then click `绑定设备`.
+- The local API records a mock-chain binding and the screen shows owner + mock tx before display commands are accepted.
+- Next chain task: replace `mock-chain-binding` with the real DeviceRegistry bind/ownership transaction.

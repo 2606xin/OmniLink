@@ -7,9 +7,14 @@ export async function requestJson(url, options = {}) {
     },
   });
 
+  const payload = await response.json();
+
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status} from ${url}`);
+    const error = new Error(payload.error || `HTTP ${response.status} from ${url}`);
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
   }
 
-  return response.json();
+  return payload;
 }

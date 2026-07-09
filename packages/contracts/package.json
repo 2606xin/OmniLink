@@ -7,6 +7,7 @@
   "scripts": {
     "compile": "node scripts/compile.js",
     "deploy": "node scripts/deploy.js",
+    "demo:chain": "node scripts/run-chain-demo.js",
     "deploy-local": "node scripts/deploy-local.js",
     "test": "node --test"
   },
