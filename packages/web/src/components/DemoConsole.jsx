@@ -75,10 +75,13 @@ export function DemoConsole({ wallet, onWalletChange, devices, selectedDevice, o
       const command = await sendDeviceCommand({
         deviceId: selectedDevice.id,
         action: "unlock",
+        walletAddress: nextWallet.address,
       });
       onEvent({
         title: t("demo.deviceCommand"),
-        detail: `${command.action} -> ${command.deviceId}. ${t("source")}: ${command.source}.`,
+        detail: command.code === "payment_required"
+          ? `${command.payment?.amount} ${command.payment?.currency} ${t("for")} ${command.deviceId}. ${t("source")}: ${command.source}.`
+          : `${command.action} -> ${command.deviceId}. ${t("source")}: ${command.source}.`,
       });
 
       setActiveStep("ask");
@@ -94,10 +97,15 @@ export function DemoConsole({ wallet, onWalletChange, devices, selectedDevice, o
 
       setActiveStep("runTool");
       if (agent.toolCall?.name === "sendDeviceCommand") {
-        const toolResult = await sendDeviceCommand(agent.toolCall.arguments);
+        const toolResult = await sendDeviceCommand({
+          ...agent.toolCall.arguments,
+          walletAddress: nextWallet.address,
+        });
         onEvent({
-          title: t("demo.complete"),
-          detail: `${toolResult.action} -> ${toolResult.deviceId}. ${t("source")}: ${toolResult.source}.`,
+          title: toolResult.code === "payment_required" ? t("control.paymentRequired") : t("demo.complete"),
+          detail: toolResult.code === "payment_required"
+            ? `${toolResult.payment?.amount} ${toolResult.payment?.currency} ${t("for")} ${toolResult.deviceId}. ${t("source")}: ${toolResult.source}.`
+            : `${toolResult.action} -> ${toolResult.deviceId}. ${t("source")}: ${toolResult.source}.`,
         });
       } else {
         onEvent({

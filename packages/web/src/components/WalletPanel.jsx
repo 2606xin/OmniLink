@@ -1,10 +1,24 @@
-import { Wallet, RefreshCw } from "lucide-react";
+import { ArrowRight, Check, Link2, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
 import { connectTronWallet } from "../lib/wallet";
 
 export function WalletPanel({ wallet, onWalletChange, t }) {
+  const [connectionPhase, setConnectionPhase] = useState(wallet ? "connected" : "idle");
+
+  useEffect(() => {
+    if (wallet) setConnectionPhase("connected");
+  }, [wallet]);
+
   async function handleConnect() {
-    const nextWallet = await connectTronWallet();
-    onWalletChange(nextWallet);
+    setConnectionPhase("requesting");
+    try {
+      const nextWallet = await connectTronWallet();
+      onWalletChange(nextWallet);
+      setConnectionPhase("connected");
+    } catch (error) {
+      console.error("[OmniLink] wallet connection failed", error);
+      setConnectionPhase("failed");
+    }
   }
 
   const providerNote = wallet?.fallbackKey
@@ -42,8 +56,28 @@ export function WalletPanel({ wallet, onWalletChange, t }) {
         </div>
       </div>
 
-      <button className="primary-button" onClick={handleConnect}>
-        <RefreshCw size={18} />
+      {connectionPhase !== "idle" && (
+        <div className={`wallet-action-flow ${connectionPhase}`} role="status" aria-live="polite">
+          <div className={`wallet-action-step ${connectionPhase === "requesting" || connectionPhase === "connected" ? "complete" : ""}`}>
+            <Wallet size={16} />
+            <span>{t("wallet.flowRequest")}</span>
+          </div>
+          <ArrowRight className="wallet-action-arrow" size={16} />
+          <div className={`wallet-action-step ${connectionPhase === "requesting" ? "active" : connectionPhase === "connected" ? "complete" : ""}`}>
+            <ShieldCheck size={16} />
+            <span>{t("wallet.flowApprove")}</span>
+          </div>
+          <ArrowRight className="wallet-action-arrow" size={16} />
+          <div className={`wallet-action-step ${connectionPhase === "connected" ? "complete" : ""}`}>
+            {connectionPhase === "connected" ? <Check size={16} /> : <Link2 size={16} />}
+            <span>{t("wallet.flowConnected")}</span>
+          </div>
+          <p>{t(connectionPhase === "requesting" ? "wallet.flowWaiting" : connectionPhase === "failed" ? "wallet.flowFailed" : "wallet.flowComplete")}</p>
+        </div>
+      )}
+
+      <button className="primary-button" onClick={handleConnect} disabled={connectionPhase === "requesting"}>
+        <RefreshCw className={connectionPhase === "requesting" ? "is-spinning" : ""} size={18} />
         {wallet ? t("wallet.reconnect") : t("wallet.connect")}
       </button>
     </section>

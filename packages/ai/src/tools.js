@@ -8,7 +8,7 @@ export const deviceTools = [
     function: {
       name: "control_device",
       description:
-        "Send a normalized command to one smart device, such as lock, unlock, turn_on, turn_off, show_message, status, set_brightness, or set_temperature.",
+        "Send a normalized command to one smart device, such as lock, unlock, turn_on, turn_off, pulse, show_message, status, set_brightness, or set_temperature.",
       parameters: {
         type: "object",
         properties: {
@@ -19,7 +19,7 @@ export const deviceTools = [
           action: {
             type: "string",
             description: "Device action.",
-            enum: ["lock", "unlock", "turn_on", "turn_off", "show_message", "show_qr", "set_theme", "clear", "show_device_status", "status", "set_brightness", "set_temperature"],
+            enum: ["lock", "unlock", "turn_on", "turn_off", "pulse", "show_message", "show_qr", "set_theme", "clear", "show_device_status", "status", "set_brightness", "set_temperature"],
           },
           value: {
             type: "number",
@@ -67,6 +67,7 @@ Chinese commands are common. Treat these as direct device-control intents:
 - "把门锁上" / "锁门" -> list_devices, then control_device with action "lock" on the best Smart Lock.
 - "开门" / "解锁" -> list_devices, then control_device with action "unlock" on the best Smart Lock.
 - "开灯" / "关灯" -> list_devices, then control_device with action "turn_on" or "turn_off" on the best Light.
+- "让 ESP32 闪一下" / "触发付费脉冲" -> list_devices, then control_device with action "pulse" on the best ESP32 Device.
 - "打开空调" / "关闭空调" -> list_devices, then control_device with action "turn_on" or "turn_off" on the best Air Conditioner.
 - "把欢迎语投到大屏" -> list_devices, then control_device with action "show_message" on the best Display.
 - "有哪些设备" -> list_devices.

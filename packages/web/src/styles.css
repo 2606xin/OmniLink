@@ -122,8 +122,36 @@ body::after {
 }
 
 .ambient-link-graph.landing-ambient .ambient-link-stage {
-  left: 62%;
+  left: min(62%, calc(100% - 500px));
   top: 50%;
+  width: max(1320px, calc(100vw + 80px));
+}
+
+.ambient-link-graph.landing-ambient .ambient-node.identity {
+  left: 79%;
+  top: 22%;
+}
+
+.ambient-link-graph.landing-ambient .ambient-node.chain {
+  top: 20%;
+}
+
+.ambient-link-graph.landing-ambient .ambient-node.access {
+  left: 79%;
+  top: 55%;
+}
+
+.ambient-link-graph.landing-ambient .ambient-node.p2p {
+  top: 80%;
+}
+
+.ambient-link-graph.landing-ambient .ambient-node.things {
+  left: 72%;
+  top: 80%;
+}
+
+.ambient-link-graph.landing-ambient .ambient-node.data {
+  top: 82%;
 }
 
 .ambient-link-graph::before,
@@ -164,6 +192,8 @@ body::after {
   width: max(1500px, calc(100vw + 220px));
   height: max(980px, calc(100vh + 240px));
   transform: translate(-50%, -50%);
+  perspective: 920px;
+  transform-style: preserve-3d;
 }
 
 .ambient-link-lines {
@@ -171,7 +201,11 @@ body::after {
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 12px rgba(0, 212, 255, 0.12));
+  filter: drop-shadow(0 0 16px rgba(0, 212, 255, 0.16));
+  opacity: 0.92;
+  transform: rotateX(7deg) scale(1.015);
+  transform-origin: center;
+  transform-style: preserve-3d;
 }
 
 .ambient-core-halo {
@@ -225,19 +259,12 @@ body::after {
   min-height: 136px;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 6px;
-  padding: 17px;
-  border: 1px solid rgba(216, 231, 255, 0.18);
-  border-radius: 8px;
   color: var(--ink);
-  background: rgba(9, 14, 22, 0.5);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 0 60px rgba(0, 212, 255, 0.12),
-    0 22px 58px rgba(0, 0, 0, 0.24);
   transform: translate(-50%, -50%);
-  animation: ambient-core-breathe 6.4s ease-in-out infinite alternate;
+  transform-style: preserve-3d;
+  animation:
+    ambient-core-breathe 6.4s ease-in-out infinite alternate,
+    ambient-core-tilt 11s ease-in-out infinite alternate;
 }
 
 .ambient-core::before,
@@ -254,6 +281,59 @@ body::after {
   inset: -62px;
   border-color: rgba(52, 168, 83, 0.16);
   transform: rotateX(62deg) rotateZ(22deg);
+}
+
+.ambient-core-shell {
+  position: relative;
+  z-index: 2;
+  width: 230px;
+  min-height: 136px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 17px;
+  border: 1px solid rgba(216, 231, 255, 0.3);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(66, 133, 244, 0.22), rgba(0, 212, 255, 0.1)),
+    rgba(9, 14, 22, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 84px rgba(0, 212, 255, 0.2),
+    0 22px 58px rgba(0, 0, 0, 0.24);
+  transform: rotateX(10deg) rotateY(-16deg) translateZ(28px);
+  transform-style: preserve-3d;
+}
+
+.ambient-core-orbit {
+  position: absolute;
+  z-index: 1;
+  width: 380px;
+  height: 380px;
+  border: 2px solid rgba(0, 212, 255, 0.42);
+  border-radius: 50%;
+  background:
+    conic-gradient(from 90deg, transparent 0 18%, rgba(0, 212, 255, 0.36) 22%, transparent 28% 54%, rgba(52, 168, 83, 0.22) 60%, transparent 68% 100%);
+  opacity: 0.92;
+  filter: drop-shadow(0 0 24px rgba(0, 212, 255, 0.24));
+  transform: rotateX(68deg) rotateZ(0deg);
+  animation: ambient-core-rotate-3d 16s linear infinite;
+}
+
+.ambient-core-orbit::before,
+.ambient-core-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 36px;
+  border: 1px solid rgba(132, 153, 181, 0.28);
+  border-radius: 50%;
+}
+
+.ambient-core-orbit::after {
+  inset: 72px;
+  border-color: rgba(52, 168, 83, 0.3);
+  transform: rotateY(64deg) rotateZ(18deg);
 }
 
 .ambient-core-mark {
@@ -296,16 +376,33 @@ body::after {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 1px solid rgba(132, 153, 181, 0.18);
+  z-index: 3;
+  border: 1px solid rgba(132, 153, 181, 0.3);
   border-radius: 999px;
   color: rgba(248, 251, 255, 0.78);
-  background: rgba(13, 18, 27, 0.56);
+  background: rgba(13, 18, 27, 0.78);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 34px rgba(0, 0, 0, 0.16);
+    0 0 18px rgba(0, 212, 255, 0.08),
+    0 12px 34px rgba(0, 0, 0, 0.22);
   transform: translate(-50%, -50%);
-  animation: ambient-node-drift 7.6s ease-in-out infinite alternate;
+  animation:
+    ambient-node-drift 7.6s ease-in-out infinite alternate,
+    ambient-node-signal 3.8s ease-in-out infinite alternate,
+    ambient-node-enter 720ms ease-out both;
   animation-delay: var(--node-delay);
+}
+
+.ambient-node::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(0, 212, 255, 0.16);
+  border-radius: inherit;
+  opacity: 0;
+  transform: scale(0.94);
+  animation: ambient-node-ping 4.8s ease-out infinite;
+  animation-delay: calc(var(--node-delay) - 0.8s);
 }
 
 .ambient-node svg {
@@ -317,6 +414,18 @@ body::after {
   font-size: 13px;
   font-weight: 900;
   white-space: nowrap;
+}
+
+.ambient-link-stage.network-intro .ambient-node {
+  min-width: 112px;
+  min-height: 36px;
+  padding: 6px 8px;
+  background: rgba(13, 18, 27, 0.68);
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+.ambient-link-stage.network-intro .ambient-node span {
+  font-size: 11px;
 }
 
 .ambient-node.wallet {
@@ -357,6 +466,166 @@ body::after {
 .ambient-node.data {
   left: 50%;
   top: 94%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.wallet {
+  left: 20%;
+  top: 22%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.identity {
+  left: 80%;
+  top: 18%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.chain {
+  left: 54%;
+  top: 13%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.agent {
+  left: 15%;
+  top: 58%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.access {
+  left: 84%;
+  top: 50%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.p2p {
+  left: 30%;
+  top: 84%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.things {
+  left: 70%;
+  top: 90%;
+}
+
+.ambient-link-stage.batch-1 .ambient-node.data {
+  left: 52%;
+  top: 90%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.wallet {
+  left: 18%;
+  top: 18%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.identity {
+  left: 82%;
+  top: 24%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.chain {
+  left: 48%;
+  top: 12%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.agent {
+  left: 10%;
+  top: 50%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.access {
+  left: 86%;
+  top: 57%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.p2p {
+  left: 24%;
+  top: 90%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.things {
+  left: 76%;
+  top: 84%;
+}
+
+.ambient-link-stage.batch-2 .ambient-node.data {
+  left: 48%;
+  top: 96%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.wallet {
+  left: 20%;
+  top: 24%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.identity {
+  left: 76%;
+  top: 24%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.chain {
+  left: 54%;
+  top: 20%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.agent {
+  left: 16%;
+  top: 58%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.access {
+  left: 78%;
+  top: 54%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.p2p {
+  left: 30%;
+  top: 80%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.things {
+  left: 70%;
+  top: 80%;
+}
+
+.landing-ambient .ambient-link-stage.batch-1 .ambient-node.data {
+  left: 52%;
+  top: 82%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.wallet {
+  left: 18%;
+  top: 22%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.identity {
+  left: 78%;
+  top: 28%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.chain {
+  left: 48%;
+  top: 20%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.agent {
+  left: 12%;
+  top: 50%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.access {
+  left: 78%;
+  top: 58%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.p2p {
+  left: 24%;
+  top: 80%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.things {
+  left: 72%;
+  top: 78%;
+}
+
+.landing-ambient .ambient-link-stage.batch-2 .ambient-node.data {
+  left: 48%;
+  top: 82%;
 }
 
 .ambient-story {
@@ -445,6 +714,26 @@ body::after {
   }
 }
 
+@keyframes ambient-core-rotate-3d {
+  from {
+    transform: rotateX(68deg) rotateZ(0deg);
+  }
+
+  to {
+    transform: rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+@keyframes ambient-core-tilt {
+  from {
+    transform: translate(-50%, -50%) rotateX(3deg) rotateY(-11deg) translateZ(0);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotateX(-3deg) rotateY(11deg) translateZ(18px);
+  }
+}
+
 @keyframes ambient-node-drift {
   from {
     margin-top: 0;
@@ -452,6 +741,52 @@ body::after {
 
   to {
     margin-top: -8px;
+  }
+}
+
+@keyframes ambient-node-signal {
+  from {
+    border-color: rgba(132, 153, 181, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 12px 34px rgba(0, 0, 0, 0.16);
+  }
+
+  to {
+    border-color: rgba(0, 212, 255, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 0 22px rgba(0, 212, 255, 0.14),
+      0 12px 34px rgba(0, 0, 0, 0.16);
+  }
+}
+
+@keyframes ambient-node-enter {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes ambient-node-ping {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  16% {
+    opacity: 0.72;
+  }
+
+  48%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
   }
 }
 
@@ -1459,6 +1794,79 @@ input:focus-visible {
   font-weight: 900;
 }
 
+.wallet-action-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.wallet-action-step {
+  min-width: 0;
+  min-height: 54px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  background: #080c12;
+  text-align: center;
+}
+
+.wallet-action-step span {
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.wallet-action-step.active {
+  border-color: rgba(251, 188, 4, 0.52);
+  color: #ffe08a;
+  animation: wallet-action-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.wallet-action-step.complete {
+  border-color: rgba(52, 168, 83, 0.42);
+  color: #a8f5b8;
+  background: rgba(52, 168, 83, 0.07);
+}
+
+.wallet-action-arrow {
+  color: var(--muted);
+}
+
+.wallet-action-flow > p {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--muted-strong);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.is-spinning {
+  animation: control-spin 900ms linear infinite;
+}
+
+@keyframes wallet-action-pulse {
+  to {
+    background: rgba(251, 188, 4, 0.1);
+  }
+}
+
+@keyframes control-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .wallet-provider-note {
   color: var(--muted-strong);
   line-height: 1.45;
@@ -1755,6 +2163,218 @@ input:focus-visible {
   color: #a8f5b8;
 }
 
+.payment-banner {
+  display: grid;
+  gap: 14px;
+  margin: -2px 0 16px;
+  padding: 15px;
+  border: 1px solid rgba(251, 188, 4, 0.36);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(251, 188, 4, 0.16), rgba(0, 212, 255, 0.055)),
+    rgba(9, 13, 20, 0.78);
+}
+
+.payment-banner strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffe08a;
+  font-size: 15px;
+}
+
+.payment-banner p {
+  color: var(--muted-strong);
+  line-height: 1.5;
+}
+
+.payment-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.payment-meta div {
+  min-height: 66px;
+  padding: 10px;
+  border: 1px solid rgba(132, 153, 181, 0.22);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.payment-meta dt,
+.payment-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-meta dt {
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.payment-meta dd {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.payment-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.payment-actions .secondary-button {
+  width: auto;
+  min-width: 96px;
+  margin-top: 0;
+  padding: 0 14px;
+}
+
+.payment-delivery-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr) 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(132, 153, 181, 0.22);
+  border-radius: 4px;
+  background: #080c12;
+}
+
+.payment-flow-step {
+  min-width: 0;
+  min-height: 68px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.payment-flow-step span,
+.payment-flow-step small {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.payment-flow-step span {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.payment-flow-step small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.payment-flow-step.active {
+  border-color: rgba(251, 188, 4, 0.52);
+  color: #ffe08a;
+  background: rgba(251, 188, 4, 0.07);
+}
+
+.payment-flow-step.complete {
+  border-color: rgba(52, 168, 83, 0.42);
+  color: #a8f5b8;
+  background: rgba(52, 168, 83, 0.07);
+}
+
+.payment-flow-step.failed {
+  border-color: rgba(234, 67, 53, 0.42);
+  color: #ffb4ac;
+}
+
+.payment-flow-link {
+  position: relative;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.delivery-packet {
+  position: absolute;
+  left: -2px;
+  display: inline-flex;
+  color: #ffe08a;
+  opacity: 0;
+}
+
+.payment-delivery-flow.delivering .delivery-packet {
+  animation: payment-packet-deliver 880ms ease-in-out infinite;
+}
+
+.payment-delivery-flow.delivering .delivery-packet-device {
+  animation-delay: 440ms;
+}
+
+.payment-delivery-flow > p {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--muted-strong);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.payment-receipt {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(52, 168, 83, 0.32);
+  border-radius: 4px;
+  color: #a8f5b8;
+  background: rgba(52, 168, 83, 0.07);
+}
+
+.payment-receipt span {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.payment-receipt .secondary-button {
+  width: auto;
+  min-width: 72px;
+  margin: 0;
+  padding: 0 12px;
+}
+
+@keyframes payment-packet-deliver {
+  0% {
+    left: -4px;
+    opacity: 0;
+  }
+
+  18%,
+  76% {
+    opacity: 1;
+  }
+
+  100% {
+    left: calc(100% - 12px);
+    opacity: 0;
+  }
+}
+
 .button-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2023,6 +2643,24 @@ input:focus-visible {
     opacity: 0.72;
   }
 
+  .ambient-link-graph.landing-ambient .ambient-link-stage {
+    left: 52%;
+    top: 54%;
+    width: 980px;
+    height: 760px;
+    min-height: 760px;
+    opacity: 0.62;
+  }
+
+  .ambient-link-graph.landing-ambient .ambient-node {
+    min-width: 40px;
+    padding: 8px;
+  }
+
+  .ambient-link-graph.landing-ambient .ambient-node span {
+    display: none;
+  }
+
   .landing-topbar,
   .topbar {
     position: static;
@@ -2166,6 +2804,7 @@ input:focus-visible {
   .topology-stats,
   .device-meta,
   .button-grid,
+  .payment-meta,
   .chat-form,
   .step-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2225,6 +2864,8 @@ input:focus-visible {
 
   .device-meta,
   .button-grid,
+  .payment-meta,
+  .payment-actions,
   .chat-form,
   .step-list {
     grid-template-columns: 1fr;
@@ -2241,6 +2882,34 @@ input:focus-visible {
 }
 
 @media (max-width: 540px) {
+  .wallet-action-flow,
+  .payment-delivery-flow {
+    grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr);
+    gap: 3px;
+    padding: 7px;
+  }
+
+  .wallet-action-step,
+  .payment-flow-step {
+    padding: 5px;
+  }
+
+  .wallet-action-step span,
+  .payment-flow-step span {
+    font-size: 10px;
+  }
+
+  .payment-receipt {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .payment-receipt .secondary-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 540px) {
   .landing-flow-track {
     grid-template-columns: 1fr;
   }
@@ -2253,5 +2922,421 @@ input:focus-visible {
     animation: none !important;
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+}
+
+/* Console density: operational surfaces stay flatter and quieter than the landing page. */
+.ambient-link-graph.console-ambient {
+  opacity: 0.16;
+  filter: saturate(0.68);
+}
+
+.app-shell {
+  padding-top: 14px;
+}
+
+.app-shell .topbar,
+.app-shell .hero,
+.app-shell .panel {
+  border-color: rgba(132, 153, 181, 0.2);
+  background: rgba(9, 13, 19, 0.96);
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+}
+
+.app-shell .topbar {
+  min-height: 62px;
+  padding: 10px 12px;
+}
+
+.app-shell .brand-lockup {
+  min-width: 188px;
+  gap: 10px;
+}
+
+.app-shell .brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.app-shell .brand-lockup h1 {
+  font-size: 18px;
+}
+
+.app-shell .brand-lockup p {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.app-shell .topbar-status span,
+.app-shell .display-link,
+.app-shell .nav-link,
+.app-shell .language-toggle,
+.app-shell .language-toggle button {
+  border-radius: 4px;
+}
+
+.app-shell .hero {
+  min-height: 0;
+  grid-template-columns: minmax(280px, 0.7fr) minmax(520px, 1.3fr);
+  gap: 16px;
+  margin: 12px 0;
+  padding: 18px;
+  background: rgba(9, 13, 19, 0.96);
+}
+
+.app-shell .hero::before {
+  display: none;
+}
+
+.app-shell .hero-kicker,
+.app-shell .eyebrow {
+  color: var(--muted);
+  font-weight: 750;
+  text-transform: none;
+}
+
+.app-shell .hero-kicker {
+  margin-bottom: 7px;
+}
+
+.app-shell .hero h2 {
+  max-width: 520px;
+  font-size: 28px;
+  line-height: 1.12;
+}
+
+.app-shell .hero p {
+  margin-top: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-shell .hero .runtime-note {
+  margin-top: 12px;
+  padding: 6px 8px;
+  border-color: var(--border);
+  border-radius: 4px;
+  color: var(--muted-strong);
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-shell .hero-topology {
+  gap: 8px;
+}
+
+.app-shell .topology-stage {
+  min-height: 228px;
+  border-radius: 4px;
+  background: #080c12;
+  box-shadow: none;
+  perspective: none;
+}
+
+.app-shell .topology-stage::before {
+  opacity: 0.24;
+}
+
+.app-shell .topology-lines {
+  filter: none;
+  opacity: 0.56;
+}
+
+.app-shell .topology-node {
+  min-height: 58px;
+  padding: 9px;
+  border-color: rgba(132, 153, 181, 0.22);
+  border-radius: 4px;
+  background: #0d121a;
+  box-shadow: none;
+  animation: none;
+}
+
+.app-shell .topology-node-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+}
+
+.app-shell .topology-node small,
+.app-shell .topology-stats span {
+  font-weight: 700;
+  text-transform: none;
+}
+
+.app-shell .topology-stats article {
+  min-height: 52px;
+  padding: 9px;
+  border-radius: 4px;
+  background: #0d121a;
+}
+
+.app-shell .topology-stats strong {
+  font-size: 15px;
+}
+
+.app-shell .topology-stats span {
+  margin-top: 5px;
+}
+
+.app-shell .panel {
+  padding: 16px;
+}
+
+.app-shell .section-heading {
+  align-items: center;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-shell .eyebrow {
+  margin-bottom: 4px;
+}
+
+.app-shell .panel h2 {
+  font-size: 18px;
+}
+
+.app-shell .demo-console,
+.app-shell .workspace-grid,
+.app-shell .event-panel {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.app-shell .workspace-grid,
+.app-shell .left-rail,
+.app-shell .main-rail {
+  gap: 12px;
+}
+
+.app-shell .console-grid {
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.app-shell .service-board,
+.app-shell .demo-runner {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.app-shell .console-subhead {
+  min-height: 34px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-shell .console-subhead button,
+.app-shell .primary-button,
+.app-shell .secondary-button,
+.app-shell .button-grid button,
+.app-shell .chat-form button,
+.app-shell .wallet-card,
+.app-shell .device-row,
+.app-shell .device-icon,
+.app-shell .device-live-strip,
+.app-shell .device-meta div,
+.app-shell .binding-banner,
+.app-shell .payment-banner,
+.app-shell .payment-meta div,
+.app-shell .chat-output,
+.app-shell .chat-output pre {
+  border-radius: 4px;
+}
+
+.app-shell .primary-button,
+.app-shell .secondary-button,
+.app-shell .button-grid button,
+.app-shell .chat-form button,
+.app-shell .console-subhead button {
+  font-weight: 750;
+}
+
+.app-shell .primary-button:hover,
+.app-shell .button-grid button:hover,
+.app-shell .chat-form button:hover,
+.app-shell .console-subhead button:hover,
+.app-shell .nav-link:hover,
+.app-shell .display-link:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.app-shell .wallet-panel {
+  min-height: 0;
+}
+
+.app-shell .wallet-card {
+  margin: 14px 0 12px;
+  background: transparent;
+}
+
+.app-shell .device-stack {
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.app-shell .device-row {
+  min-height: 64px;
+  padding: 9px;
+  background: transparent;
+}
+
+.app-shell .device-row:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.app-shell .device-row.selected {
+  border-color: rgba(66, 133, 244, 0.52);
+  background: rgba(66, 133, 244, 0.09);
+}
+
+.app-shell .device-icon {
+  width: 36px;
+  height: 36px;
+  box-shadow: none;
+}
+
+.app-shell .status-dot,
+.app-shell .status-dot.online,
+.app-shell .status-dot.connected,
+.app-shell .status-dot.offline,
+.app-shell .status-dot.failed {
+  width: 8px;
+  height: 8px;
+  box-shadow: none;
+}
+
+.app-shell .access-pill {
+  min-height: 24px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: none;
+}
+
+.app-shell .service-list,
+.app-shell .step-list {
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.app-shell .service-row,
+.app-shell .step-row {
+  border-radius: 4px;
+  background: transparent;
+}
+
+.app-shell .step-row span {
+  border-radius: 4px;
+}
+
+.app-shell .device-live-strip {
+  margin-top: 14px;
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.app-shell .device-meta {
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.app-shell .device-meta div {
+  min-height: 62px;
+  padding: 10px;
+  background: transparent;
+}
+
+.app-shell .agent-panel {
+  background: rgba(9, 13, 19, 0.96);
+  color: var(--ink);
+}
+
+.app-shell .agent-panel .eyebrow,
+.app-shell .agent-panel h2,
+.app-shell .agent-panel svg {
+  color: inherit;
+}
+
+.app-shell .chat-output {
+  margin-top: 14px;
+  border-color: var(--border);
+  background: #070a0f;
+}
+
+.app-shell .event-list {
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-top: 4px;
+}
+
+.app-shell .event-list article {
+  min-height: 0;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.app-shell .event-list article:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 980px) {
+  .app-shell .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell .hero-copy {
+    max-width: 620px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .hero {
+    padding: 14px;
+  }
+
+  .app-shell .hero h2 {
+    font-size: 24px;
+  }
+
+  .app-shell .topology-stage {
+    min-height: 340px;
+  }
+
+  .app-shell .topology-node {
+    width: min(220px, 76%);
+    min-height: 54px;
+  }
+
+  .app-shell .topology-node.wallet {
+    left: 4%;
+    top: 18px;
+  }
+
+  .app-shell .topology-node.registry {
+    left: 18%;
+    top: 98px;
+  }
+
+  .app-shell .topology-node.agent {
+    left: 4%;
+    top: 178px;
+  }
+
+  .app-shell .topology-node.device {
+    right: 4%;
+    top: 258px;
   }
 }

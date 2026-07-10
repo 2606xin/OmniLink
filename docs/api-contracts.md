@@ -160,6 +160,13 @@ Supported `action` values for the demo:
 - `lock`
 - `turn_on`
 - `turn_off`
+- `pulse`
+- `status`
+- `show_message`
+- `show_qr`
+- `set_theme`
+- `clear`
+- `show_device_status`
 
 Request:
 
@@ -180,6 +187,70 @@ Response:
   "action": "unlock",
   "transport": "webrtc-p2p",
   "receivedAt": "14:20:00"
+}
+```
+
+For paid display capabilities and paid ESP32 physical capabilities, the API may return HTTP `402` before execution. This is an OmniLink V0 x402-like flow; it does not require real token transfer yet.
+
+402 response:
+
+```json
+{
+  "ok": false,
+  "error": "payment required before executing this device capability",
+  "code": "payment_required",
+  "payment": {
+    "protocol": "omnilink-x402-v0",
+    "quoteId": "quote-...",
+    "amount": "0.01",
+    "currency": "USDT",
+    "network": "tron-nile",
+    "payTo": "device-owner-wallet",
+    "walletAddress": "TX...",
+    "deviceId": "screen-office-001",
+    "action": "show_message",
+    "memo": "Pay to execute show_message on screen-office-001",
+    "expiresAt": "2026-07-09T12:00:00.000Z"
+  }
+}
+```
+
+Retry `POST /commands` with `paymentSessionId` after confirming the quote through `POST /payments/confirm`.
+
+### POST `/payments/confirm`
+
+Purpose: confirm the V0 x402-like quote and receive a payment session that can unlock one matching device command. The current local API creates a mock payment proof; a production facilitator can replace `source` and `txId`.
+
+Request:
+
+```json
+{
+  "quoteId": "quote-...",
+  "walletAddress": "TX...",
+  "signature": "mock-confirm:TX...:quote-..."
+}
+```
+
+Response:
+
+```json
+{
+  "ok": true,
+  "paymentSessionId": "pay-...",
+  "txId": "mock-pay-19f...",
+  "source": "mock-x402-payment",
+  "paymentProof": {
+    "protocol": "omnilink-x402-v0",
+    "quoteId": "quote-...",
+    "amount": "0.01",
+    "currency": "USDT",
+    "network": "tron-nile",
+    "payer": "TX...",
+    "payTo": "device-owner-wallet",
+    "txId": "mock-pay-19f...",
+    "deviceId": "screen-office-001",
+    "action": "show_message"
+  }
 }
 ```
 
@@ -215,6 +286,8 @@ Supported display actions through `POST /commands`:
 - `clear`
 - `show_device_status`
 
+All display actions except `clear` currently require the V0 x402-like payment confirmation before execution. The big screen renders the resulting `paymentProof` after the command succeeds.
+
 Example command:
 
 ```json
@@ -224,6 +297,67 @@ Example command:
   "message": "OmniLink authorization verified. Welcome to the demo."
 }
 ```
+
+### ESP32 Edge Device Gateway
+
+The local AI API also accepts physical ESP32 MVP devices over WebSocket:
+
+```text
+ws://<api-host>:8787/device/ws?deviceId=esp32-paid-light-001&deviceType=ESP32%20Device&name=ESP32%20Paid%20Light
+```
+
+The ESP32 should send a hello payload after connection:
+
+```json
+{
+  "type": "hello",
+  "deviceId": "esp32-paid-light-001",
+  "name": "ESP32 Paid Light",
+  "deviceType": "ESP32 Device",
+  "capabilities": ["pulse", "turn_on", "turn_off", "status"],
+  "state": {
+    "on": false,
+    "pin": 2,
+    "rssi": -52
+  }
+}
+```
+
+The server sends commands to the board:
+
+```json
+{
+  "type": "command",
+  "requestId": "req-...",
+  "deviceId": "esp32-paid-light-001",
+  "command": {
+    "action": "pulse",
+    "paymentProof": {
+      "protocol": "omnilink-x402-v0",
+      "txId": "mock-pay-..."
+    }
+  }
+}
+```
+
+The board must reply with:
+
+```json
+{
+  "type": "result",
+  "requestId": "req-...",
+  "deviceId": "esp32-paid-light-001",
+  "action": "pulse",
+  "ok": true,
+  "state": {
+    "on": false,
+    "pin": 2,
+    "rssi": -52
+  }
+}
+```
+
+The `pulse` capability currently requires the V0 x402-like payment confirmation. `status`, `turn_on`, and `turn_off` are free diagnostic/control actions for the hackathon demo.
 
 ## AI Agent Adapter
 

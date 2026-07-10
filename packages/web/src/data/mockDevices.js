@@ -46,6 +46,17 @@ export const mockDevices = [
     lastEvent: "Open /d on the big screen, then bind this device from the control panel",
   },
   {
+    id: "esp32-paid-light-001",
+    name: "ESP32 Paid Light",
+    type: "ESP32 Device",
+    owner: "ESP32 local owner",
+    status: "offline",
+    access: "pending",
+    expiresAt: "Grant access before command",
+    connection: "esp32-ws-standby",
+    lastEvent: "Flash the ESP32 demo sketch and connect it to the local AI API gateway",
+  },
+  {
     id: "ac-living-room-001",
     name: "Living Room AC",
     type: "Air Conditioner",

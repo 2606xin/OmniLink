@@ -1,10 +1,11 @@
-import { Lock, Lightbulb, Monitor, Speaker, Radio, Snowflake } from "lucide-react";
+import { Cpu, Lock, Lightbulb, Monitor, Speaker, Radio, Snowflake } from "lucide-react";
 
 const iconByType = {
   "Smart Lock": Lock,
   Light: Lightbulb,
   "Air Conditioner": Snowflake,
   Display: Monitor,
+  "ESP32 Device": Cpu,
   Speaker,
 };
 

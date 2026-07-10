@@ -9,6 +9,8 @@ const LIST_WORDS = ["devices", "device list", "what devices", "\u6709\u54ea\u4e9
 const GRANT_WORDS = ["grant", "authorize", "access", "visitor", "guest", "\u6388\u6743", "\u8bbf\u5ba2", "\u4fdd\u6d01"];
 const DISPLAY_WORDS = ["screen", "display", "big screen", "\u5927\u5c4f", "\u5c4f\u5e55", "\u6295\u5c4f", "\u5c55\u793a"];
 const CLEAR_WORDS = ["clear", "reset", "\u6e05\u7a7a", "\u91cd\u7f6e"];
+const ESP32_WORDS = ["esp32", "dev board", "edge device", "\u677f\u5b50", "\u5f00\u53d1\u677f", "\u8fb9\u7f18\u8bbe\u5907"];
+const PULSE_WORDS = ["pulse", "blink", "flash", "\u8109\u51b2", "\u95ea\u4e00\u4e0b", "\u95ea\u706f", "\u95ea\u70c1"];
 
 export async function planLocalToolCalls(message, context = {}) {
   const text = String(message ?? "").trim();
@@ -48,6 +50,10 @@ export async function planLocalToolCalls(message, context = {}) {
         value: text,
       },
     }];
+  }
+
+  if (containsAny(lowered, PULSE_WORDS) || (containsAny(lowered, ESP32_WORDS) && containsAny(lowered, POWER_ON_WORDS))) {
+    return [{ name: "control_device", args: { deviceId: getDeviceId(device), action: "pulse" } }];
   }
 
   if (containsAny(lowered, UNLOCK_WORDS)) {
@@ -123,6 +129,7 @@ function pickDevice(message, devices, forcedKind) {
   const kind = forcedKind
     ?? (containsAny(lowered, LIGHT_WORDS) ? "light"
       : containsAny(lowered, TEMP_WORDS) ? "temperature"
+        : containsAny(lowered, ESP32_WORDS) || containsAny(lowered, PULSE_WORDS) ? "esp32"
         : containsAny(lowered, DISPLAY_WORDS) ? "display"
         : "lock");
 
@@ -139,6 +146,7 @@ function pickDevice(message, devices, forcedKind) {
     if (kind === "light") return haystack.includes("light") || haystack.includes("lamp");
     if (kind === "temperature") return haystack.includes("air") || haystack.includes("temperature") || haystack.includes("ac");
     if (kind === "display") return haystack.includes("display") || haystack.includes("screen");
+    if (kind === "esp32") return haystack.includes("esp32");
     return haystack.includes("lock") || haystack.includes("door");
   }) ?? devices.find((device) => device.access === "granted") ?? devices[0];
 }

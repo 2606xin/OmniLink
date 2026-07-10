@@ -42,9 +42,19 @@ export function AgentPanel({ wallet, devices, onEvent, t }) {
 
   async function handleRunTool() {
     if (!agentState.toolCall) return;
-    const result = await sendDeviceCommand(agentState.toolCall.arguments);
+    const result = await sendDeviceCommand({
+      ...agentState.toolCall.arguments,
+      walletAddress: wallet?.address,
+    });
+    if (result.code === "payment_required") {
+      onEvent({
+        title: t("agent.paymentRequired"),
+        detail: `${result.payment?.amount} ${result.payment?.currency} ${t("for")} ${result.deviceId}. ${t("source")}: ${result.source}.`,
+      });
+      return;
+    }
     onEvent({
-      title: t("agent.toolExecuted"),
+      title: result.ok ? t("agent.toolExecuted") : t("control.commandBlocked"),
       detail: `${result.action} -> ${result.deviceId}. ${t("source")}: ${result.source}.`,
     });
   }

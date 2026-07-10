@@ -41,6 +41,15 @@ const defaultDevices = [
     state: { message: "Waiting for authorized command", theme: "gold", bound: false },
   },
   {
+    deviceId: "esp32-paid-light-001",
+    id: "esp32-paid-light-001",
+    name: "ESP32 Paid Light",
+    type: "ESP32 Device",
+    access: "pending",
+    status: "offline",
+    state: { on: false, pulses: 0, bridge: "esp32-ws-standby" },
+  },
+  {
     deviceId: "ac-living-room-001",
     id: "ac-living-room-001",
     name: "Living Room AC",
@@ -100,6 +109,10 @@ export function createMockRuntime(options = {}) {
       if (action === "unlock") device.state.locked = false;
       if (action === "turn_on") device.state.on = true;
       if (action === "turn_off") device.state.on = false;
+      if (action === "pulse") {
+        device.state.on = false;
+        device.state.pulses = Number(device.state.pulses ?? 0) + 1;
+      }
       if (action === "show_message") device.state.message = command.message ?? command.value ?? "Authorization verified.";
       if (action === "show_qr") device.state.qr = command.value ?? command.qr ?? "";
       if (action === "set_theme") device.state.theme = command.value ?? command.theme ?? "gold";
@@ -107,7 +120,7 @@ export function createMockRuntime(options = {}) {
       if (action === "show_device_status") device.state.message = "Display device is online.";
       if (action === "set_brightness") device.state.brightness = clamp(Number(command.value ?? 100), 0, 100);
       if (action === "set_temperature") device.state.temperature = Number(command.value ?? 24);
-      if (!["lock", "unlock", "turn_on", "turn_off", "status", "set_brightness", "set_temperature", "show_message", "show_qr", "set_theme", "clear", "show_device_status"].includes(action)) {
+      if (!["lock", "unlock", "turn_on", "turn_off", "pulse", "status", "set_brightness", "set_temperature", "show_message", "show_qr", "set_theme", "clear", "show_device_status"].includes(action)) {
         return { ok: false, error: `unknown action: ${action}`, code: "unknown_action", deviceId, action };
       }
 

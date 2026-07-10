@@ -61,13 +61,17 @@ Use subtle animated mesh/grid lines and small accent glows only to support struc
 ## Components
 
 - Top bar: brand, runtime/network badges, language, display link, glassy dark surface.
-- Ambient background: a full-page `OmniLink Core` / intelligent Link subject sits behind the console and connects abstract capability nodes: wallet, device identity, chain registry, AI Agent, access credential, P2P channel, things network, and state stream. It is a product-story animation, not a real-device map, and must never block the control surface.
+- Ambient background: a full-page `OmniLink Core` / intelligent Link subject sits behind the console and connects abstract capability nodes. The home variant may use a lightweight CSS 2.5D rotating core, subtle node pulse, and rotating batches of abstract nodes to imply a large device/capability network. It is a product-story animation, not a real-device map, and must never block the control surface.
 - Home page: `/` is a product-introduction page with the full ambient animation as the main visual, wallet connection, and a clear route to the console. It uses an A+B+C structure: full-screen OmniLink Core hero, a five-step authorization-to-control flow, and a read-only console preview CTA. It should stay sparse enough for the animation to be visible.
 - Console page: `/console` contains the operational demo surfaces for wallet, registry, access, device commands, Agent tools, and logs.
+- Console visual discipline: treat `/console` as an operations product, not a crypto poster. Use opaque graphite surfaces, one-pixel borders, little or no elevation, compact rectangular status labels, and 18-28px headings. Keep the ambient graph below 20% visual prominence and keep topology nodes static in the console.
 - Hero: compact product state summary with a lightweight 2.5D authorization topology, black crypto grid backdrop, not a marketing hero.
 - Hero topology: Wallet, Registry / Chain, Device, and AI Agent nodes connected by subtle SVG packet lines. It explains the demo loop without becoming a heavy 3D scene.
 - Device list: card-like selectable rows with icon, status, and access badge.
-- Control panel: selected device identity, ownership, access, binding, and commands in one scannable surface.
+- Control panel: selected device identity, ownership, access, binding, paid capability quote, and commands in one scannable surface.
+- Payment quote: show 402/x402-like payment requirements inline between binding status and command buttons. It should be explicit, compact, and confirmable with a primary action; do not hide price, payer, payee, quote id, or command action behind hover-only UI.
+- Wallet and payment actions: expose state as compact three-step flows. Wallet connection shows request -> wallet approval -> connected; paid commands show wallet approval -> asset delivery -> device execution. Mock responses keep a short visual beat so the demo remains legible without pretending the payment is on-chain.
+- ESP32 device: present the physical MVP as a normal controllable device row, not as a setup wizard. Its primary paid capability is a visible `pulse` action; free diagnostics such as `status`, `turn_on`, and `turn_off` remain direct controls for hardware verification.
 - Demo console: service health and one-click flow should remain visible without stealing the whole page.
 - Agent panel: terminal-like console treatment for AI response and tool payloads.
 - Event log: timeline-like, newest first, compact and readable.
@@ -82,8 +86,10 @@ Use subtle animated mesh/grid lines and small accent glows only to support struc
 ## Motion
 
 - Keep motion minimal: hover lift/tint, active border, and reduced-motion safe transitions.
-- Background motion may use slow data-grid drift, a soft scanline, the ambient OmniLink Core graph, and subtle topology packet flow. It must be non-interactive and disabled under `prefers-reduced-motion`.
+- Background motion may use slow data-grid drift, a soft scanline, the ambient OmniLink Core graph, subtle topology packet flow, CSS-only 2.5D core rotation, node pulse, and slow node-batch replacement. It must be non-interactive and disabled under `prefers-reduced-motion`.
+- Ambient graph sequence: the first seven seconds show the complete capability catalog, then switch to randomized ten-node samples every five seconds to communicate network scale without permanent clutter.
 - Avoid animated blobs, bokeh, particle storms, and hero-poster effects.
+- Marketing-scale motion belongs on `/`; `/console` keeps only low-contrast connection lines and functional state changes.
 
 ## Accessibility
 
@@ -98,6 +104,7 @@ Use subtle animated mesh/grid lines and small accent glows only to support struc
 - Purple-heavy, beige-heavy, orange-brown, or generic dark-blue visual themes.
 - Inert controls in the core wallet -> device -> access -> command -> agent demo loop.
 - Hiding important authorization or binding state behind hover-only UI.
+- Repeating glass cards, glow halos, oversized slogans, uppercase labels, or pill controls when a compact row or rectangular status label is sufficient.
 
 ## Verification Checklist
 

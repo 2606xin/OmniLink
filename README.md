@@ -182,6 +182,19 @@ npm run web
 # → 打开 http://localhost:5173
 ```
 
+### 可选：接入 ESP32 真实物理设备
+
+1. 启动本地 AI API：`npm run ai:serve`
+2. 打开 `hardware/esp32/omnilink-paid-light/omnilink-paid-light.ino`
+3. 填入 `WIFI_SSID`、`WIFI_PASSWORD`，并把 `API_HOST` 改成运行 AI API 的电脑局域网 IP。
+4. 烧录后，ESP32 会连接：
+
+```text
+ws://<API_HOST>:8787/device/ws?deviceId=esp32-paid-light-001
+```
+
+5. 前端 `/console` 选择 `ESP32 Paid Light`，点击 `付费脉冲`，确认 402 mock 支付后，板载 LED 会闪烁。
+
 ### 快速体验 AI 管家（CLI 模式，无需前端）
 
 ```bash
@@ -205,6 +218,7 @@ npm run ai
 | `AI_MODE` | | AI 运行模式：`auto`/`openai`/`local` | `auto` |
 | `AI_EXECUTOR` | | 指令执行器：`mock`/`p2p` | `mock` |
 | `AI_PORT` | | AI API 端口 | `8787` |
+| `EDGE_COMMAND_TIMEOUT_MS` | | ESP32 WebSocket 设备命令超时 | `5000` |
 | `SIGNALING_PORT` | | Signaling 端口 | `8080` |
 | `SIGNALING_URL` | | Signaling WebSocket 地址 | `ws://localhost:8080` |
 | `DEVICE_ID` | | 虚拟设备 ID | `omnilink-lock-001` |

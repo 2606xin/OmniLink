@@ -34,10 +34,26 @@ function App() {
   const t = useMemo(() => createTranslator(language), [language]);
 
   useEffect(() => {
-    fetchDevices().then((nextDevices) => {
+    let cancelled = false;
+
+    async function refreshDevices() {
+      const nextDevices = await fetchDevices();
+      if (cancelled) return;
       setDevices(nextDevices);
-      setSelectedDeviceId(nextDevices[0]?.id ?? null);
-    });
+      setSelectedDeviceId((currentId) =>
+        currentId && nextDevices.some((device) => device.id === currentId)
+          ? currentId
+          : nextDevices[0]?.id ?? null,
+      );
+    }
+
+    refreshDevices();
+    const refreshTimer = window.setInterval(refreshDevices, 5000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(refreshTimer);
+    };
   }, []);
 
   useEffect(() => {

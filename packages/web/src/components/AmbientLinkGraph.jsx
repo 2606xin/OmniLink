@@ -1,14 +1,54 @@
-import { Activity, Bot, Fingerprint, KeyRound, Link2, Network, RadioTower, ShieldCheck, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Activity,
+  Bot,
+  Cpu,
+  Fingerprint,
+  Gauge,
+  KeyRound,
+  Lightbulb,
+  Link2,
+  Monitor,
+  Network,
+  RadioTower,
+  ShieldCheck,
+  Wallet,
+  Webcam,
+  Zap,
+} from "lucide-react";
 
-const ambientNodes = [
-  { key: "wallet", icon: Wallet, labelKey: "ambient.wallet" },
-  { key: "identity", icon: Fingerprint, labelKey: "ambient.identity" },
-  { key: "chain", icon: ShieldCheck, labelKey: "ambient.chain" },
-  { key: "agent", icon: Bot, labelKey: "ambient.agent" },
-  { key: "access", icon: KeyRound, labelKey: "ambient.access" },
-  { key: "p2p", icon: RadioTower, labelKey: "ambient.p2p" },
-  { key: "things", icon: Network, labelKey: "ambient.things" },
-  { key: "data", icon: Activity, labelKey: "ambient.data" },
+const ambientNodeCatalog = [
+  { id: "wallet", icon: Wallet, labelKey: "ambient.wallet" },
+  { id: "identity", icon: Fingerprint, labelKey: "ambient.identity" },
+  { id: "chain", icon: ShieldCheck, labelKey: "ambient.chain" },
+  { id: "agent", icon: Bot, labelKey: "ambient.agent" },
+  { id: "access", icon: KeyRound, labelKey: "ambient.access" },
+  { id: "p2p", icon: RadioTower, labelKey: "ambient.p2p" },
+  { id: "things", icon: Network, labelKey: "ambient.things" },
+  { id: "data", icon: Activity, labelKey: "ambient.data" },
+  { id: "smart-display", icon: Monitor, labelKey: "ambient.smartDisplay" },
+  { id: "smart-light", icon: Lightbulb, labelKey: "ambient.smartLight" },
+  { id: "edge-device", icon: Cpu, labelKey: "ambient.edgeDevice" },
+  { id: "camera", icon: Webcam, labelKey: "ambient.camera" },
+  { id: "energy-meter", icon: Gauge, labelKey: "ambient.energyMeter" },
+  { id: "local-bridge", icon: RadioTower, labelKey: "ambient.localBridge" },
+  { id: "device-mesh", icon: Network, labelKey: "ambient.deviceMesh" },
+  { id: "telemetry", icon: Activity, labelKey: "ambient.telemetry" },
+  { id: "payer", icon: Wallet, labelKey: "ambient.payer" },
+  { id: "registry-proof", icon: ShieldCheck, labelKey: "ambient.registryProof" },
+  { id: "x402-quote", icon: Zap, labelKey: "ambient.x402Quote" },
+  { id: "agent-tools", icon: Bot, labelKey: "ambient.agentTools" },
+  { id: "session-key", icon: KeyRound, labelKey: "ambient.sessionKey" },
+  { id: "command-ack", icon: RadioTower, labelKey: "ambient.commandAck" },
+  { id: "owner-share", icon: Network, labelKey: "ambient.ownerShare" },
+  { id: "proof-stream", icon: Activity, labelKey: "ambient.proofStream" },
+];
+
+const ambientNodeSlots = [
+  [12, 16], [26, 10], [42, 14], [58, 9], [74, 15], [88, 22],
+  [8, 38], [23, 32], [39, 29], [61, 30], [78, 35], [92, 43],
+  [9, 60], [23, 67], [40, 72], [60, 69], [78, 65], [91, 57],
+  [14, 82], [29, 89], [45, 84], [61, 89], [76, 82], [88, 76],
 ];
 
 const ambientPaths = [
@@ -25,9 +65,34 @@ const ambientPaths = [
 ];
 
 export function AmbientLinkGraph({ t, variant = "console" }) {
+  const [networkState, setNetworkState] = useState(() => ({
+    generation: 0,
+    nodes: layoutNodes(ambientNodeCatalog, 0),
+  }));
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (prefersReducedMotion) return undefined;
+
+    let interval;
+    const firstRotation = window.setTimeout(() => {
+      setNetworkState((current) => createRandomNetworkState(current.generation + 1));
+      interval = window.setInterval(() => {
+        setNetworkState((current) => createRandomNetworkState(current.generation + 1));
+      }, 5000);
+    }, 7200);
+
+    return () => {
+      window.clearTimeout(firstRotation);
+      if (interval) window.clearInterval(interval);
+    };
+  }, []);
+
+  const isCompleteNetwork = networkState.generation === 0;
+
   return (
     <div className={`ambient-link-graph ${variant}-ambient`} aria-hidden="true">
-      <div className="ambient-link-stage">
+      <div className={`ambient-link-stage ${isCompleteNetwork ? "network-intro" : "network-random"}`}>
         <svg className="ambient-link-lines" viewBox="0 0 1600 1000">
           <defs>
             <linearGradient id="ambientLinkLine" x1="0" x2="1" y1="0" y2="1">
@@ -60,11 +125,14 @@ export function AmbientLinkGraph({ t, variant = "console" }) {
         </svg>
 
         <div className="ambient-core">
-          <span className="ambient-core-mark">
-            <Link2 size={25} />
-          </span>
-          <strong>{t("ambient.core")}</strong>
-          <small>{t("ambient.coreDetail")}</small>
+          <div className="ambient-core-orbit" />
+          <div className="ambient-core-shell">
+            <span className="ambient-core-mark">
+              <Link2 size={25} />
+            </span>
+            <strong>{t("ambient.core")}</strong>
+            <small>{t("ambient.coreDetail")}</small>
+          </div>
         </div>
 
         <div className="ambient-story">
@@ -74,8 +142,12 @@ export function AmbientLinkGraph({ t, variant = "console" }) {
           <span>{t("ambient.storyAutomation")}</span>
         </div>
 
-        {ambientNodes.map(({ key, icon: Icon, labelKey }, index) => (
-          <span className={`ambient-node ${key}`} key={key} style={{ "--node-delay": `${index * -0.72}s` }}>
+        {networkState.nodes.map(({ id, icon: Icon, labelKey, x, y }, index) => (
+          <span
+            className="ambient-node"
+            key={`${networkState.generation}-${id}`}
+            style={{ left: `${x}%`, top: `${y}%`, "--node-delay": `${index * -0.22}s` }}
+          >
             <Icon size={15} />
             <span>{t(labelKey)}</span>
           </span>
@@ -83,4 +155,25 @@ export function AmbientLinkGraph({ t, variant = "console" }) {
       </div>
     </div>
   );
+}
+
+function layoutNodes(nodes, offset) {
+  return nodes.map((node, index) => {
+    const [x, y] = ambientNodeSlots[(index + offset) % ambientNodeSlots.length];
+    return { ...node, x, y };
+  });
+}
+
+function createRandomNetworkState(generation) {
+  const shuffledNodes = [...ambientNodeCatalog];
+  for (let index = shuffledNodes.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffledNodes[index], shuffledNodes[swapIndex]] = [shuffledNodes[swapIndex], shuffledNodes[index]];
+  }
+
+  const slotOffset = Math.floor(Math.random() * ambientNodeSlots.length);
+  return {
+    generation,
+    nodes: layoutNodes(shuffledNodes.slice(0, 10), slotOffset),
+  };
 }

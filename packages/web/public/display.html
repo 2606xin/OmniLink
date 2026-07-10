@@ -138,6 +138,17 @@
         gap: 12px;
       }
 
+      .payment-proof {
+        display: none;
+        min-width: min(980px, 92vw);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .payment-proof.visible {
+        display: grid;
+      }
+
       .proof-cell {
         padding: 18px;
         border: 1px solid rgba(248, 211, 114, 0.28);
@@ -178,6 +189,10 @@
         .binding-proof {
           grid-template-columns: 1fr;
         }
+
+        .payment-proof {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
@@ -207,6 +222,24 @@
             <strong id="tx">Pending</strong>
           </div>
         </div>
+        <div id="paymentProof" class="payment-proof">
+          <div class="proof-cell">
+            <span>Paid</span>
+            <strong id="paid">Waiting</strong>
+          </div>
+          <div class="proof-cell">
+            <span>Payer</span>
+            <strong id="payer">--</strong>
+          </div>
+          <div class="proof-cell">
+            <span>Payment tx</span>
+            <strong id="paymentTx">--</strong>
+          </div>
+          <div class="proof-cell">
+            <span>Capability</span>
+            <strong id="paidAction">--</strong>
+          </div>
+        </div>
       </section>
 
       <footer>
@@ -230,6 +263,11 @@
       const bindCode = document.getElementById("bindCode");
       const owner = document.getElementById("owner");
       const tx = document.getElementById("tx");
+      const paymentProof = document.getElementById("paymentProof");
+      const paid = document.getElementById("paid");
+      const payer = document.getElementById("payer");
+      const paymentTx = document.getElementById("paymentTx");
+      const paidAction = document.getElementById("paidAction");
 
       device.textContent = `Device: ${deviceId}`;
       eyebrow.textContent = deviceId;
@@ -242,6 +280,12 @@
         bindCode.textContent = state.bindCode || "------";
         owner.textContent = state.bound ? state.owner || "Bound wallet" : "Not bound";
         tx.textContent = state.bound ? state.bindTxId || "mock-chain-binding" : "Pending";
+        const proof = state.paymentProof;
+        paymentProof.classList.toggle("visible", Boolean(proof));
+        paid.textContent = proof ? `${proof.amount} ${proof.currency}` : "Waiting";
+        payer.textContent = proof ? proof.payer || "Mock payer" : "--";
+        paymentTx.textContent = proof ? proof.txId || proof.paymentSessionId : "--";
+        paidAction.textContent = proof ? proof.action || "display command" : "--";
         meta.textContent = `${eventLabel} · ${state.lastAction || "idle"} · ${state.updatedAt || new Date().toISOString()}`;
       }
 

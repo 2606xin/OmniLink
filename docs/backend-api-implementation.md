@@ -172,6 +172,13 @@ Supported demo actions:
 - `lock`
 - `turn_on`
 - `turn_off`
+- `pulse`
+- `status`
+- `show_message`
+- `show_qr`
+- `set_theme`
+- `clear`
+- `show_device_status`
 
 Request:
 
@@ -195,6 +202,128 @@ Response:
 }
 ```
 
+Paid display capabilities and paid ESP32 physical capabilities may return HTTP `402` before execution. This V0 x402-like handshake lets the Web app show a quote, collect mock wallet confirmation, and retry the command with a payment session.
+
+402 response:
+
+```json
+{
+  "ok": false,
+  "error": "payment required before executing this device capability",
+  "code": "payment_required",
+  "payment": {
+    "protocol": "omnilink-x402-v0",
+    "quoteId": "quote-...",
+    "amount": "0.01",
+    "currency": "USDT",
+    "network": "tron-nile",
+    "payTo": "device-owner-wallet",
+    "walletAddress": "TX...",
+    "deviceId": "screen-office-001",
+    "action": "show_message",
+    "expiresAt": "2026-07-09T12:00:00.000Z"
+  }
+}
+```
+
+### `POST /payments/confirm`
+
+Purpose: Confirm a V0 x402-like quote and return a short-lived `paymentSessionId` that unlocks one matching command.
+
+Request:
+
+```json
+{
+  "quoteId": "quote-...",
+  "walletAddress": "TX...",
+  "signature": "mock-confirm:TX...:quote-..."
+}
+```
+
+Response:
+
+```json
+{
+  "ok": true,
+  "paymentSessionId": "pay-...",
+  "txId": "mock-pay-19f...",
+  "source": "mock-x402-payment",
+  "paymentProof": {
+    "protocol": "omnilink-x402-v0",
+    "quoteId": "quote-...",
+    "amount": "0.01",
+    "currency": "USDT",
+    "network": "tron-nile",
+    "payer": "TX...",
+    "payTo": "device-owner-wallet",
+    "txId": "mock-pay-19f...",
+    "deviceId": "screen-office-001",
+    "action": "show_message"
+  }
+}
+```
+
+### ESP32 Edge Device Gateway
+
+The current local API accepts physical ESP32 devices over WebSocket:
+
+```text
+ws://<api-host>:8787/device/ws?deviceId=esp32-paid-light-001&deviceType=ESP32%20Device&name=ESP32%20Paid%20Light
+```
+
+The board sends hello/heartbeat payloads:
+
+```json
+{
+  "type": "hello",
+  "deviceId": "esp32-paid-light-001",
+  "name": "ESP32 Paid Light",
+  "deviceType": "ESP32 Device",
+  "capabilities": ["pulse", "turn_on", "turn_off", "status"],
+  "state": {
+    "on": false,
+    "pin": 2,
+    "rssi": -52
+  }
+}
+```
+
+The API sends command payloads:
+
+```json
+{
+  "type": "command",
+  "requestId": "req-...",
+  "deviceId": "esp32-paid-light-001",
+  "command": {
+    "action": "pulse",
+    "paymentProof": {
+      "protocol": "omnilink-x402-v0",
+      "txId": "mock-pay-..."
+    }
+  }
+}
+```
+
+The board replies:
+
+```json
+{
+  "type": "result",
+  "requestId": "req-...",
+  "deviceId": "esp32-paid-light-001",
+  "action": "pulse",
+  "ok": true,
+  "state": {
+    "on": false,
+    "pin": 2,
+    "rssi": -52
+  }
+}
+```
+
+For the V0 physical demo, `pulse` requires the x402-like payment confirmation, while `status`, `turn_on`, and `turn_off` remain free diagnostics.
+
 ### Browser Display Receiver
 
 For demo screens that can open a browser, the current local AI API supports a display bridge.
@@ -214,6 +343,8 @@ Supported actions:
 - `set_theme`
 - `clear`
 - `show_device_status`
+
+All display actions except `clear` currently require the V0 x402-like payment confirmation before execution. The display receiver renders the returned `paymentProof`.
 
 This is the fastest real-device MVP path because it does not require pairing a third-party IoT device or using a private vendor protocol.
 
